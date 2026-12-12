@@ -76,3 +76,28 @@ it('flashes a warning when an expense exceeds its budget (AC-11)', function () {
         ->assertRedirect('/transactions')
         ->assertSessionHas('warning', 'Pengeluaran Bensin sudah melewati anggaran sebesar Rp25.000.');
 });
+
+it('adds a custom budget category and exposes it in the expense form', function () {
+    $this->actingAs($this->user)->post('/budgets/categories', [
+        'name' => 'Jajan Anak',
+        'amount' => 300_000,
+        'apply_to' => 'current',
+    ])->assertRedirect('/budgets');
+
+    $this->actingAs($this->user)->get('/budgets')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('categories', 10)
+            ->where('progress.has_budget', true)
+        );
+
+    $this->actingAs($this->user)->get('/transactions/create')
+        ->assertInertia(fn (Assert $page) => $page->has('categories.expense', 10));
+});
+
+it('shows a validation error for a duplicate category name', function () {
+    $this->actingAs($this->user)->post('/budgets/categories', [
+        'name' => 'bensin',
+        'amount' => 100_000,
+        'apply_to' => 'current',
+    ])->assertSessionHasErrors('name');
+});

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Budgets\Actions\AddBudgetCategoryAction;
 use App\Domain\Finance\Budgets\Actions\UpdateBudgetPlanAction;
 use App\Domain\Finance\Budgets\Exceptions\InvalidBudgetException;
 use App\Domain\Finance\Budgets\Services\BudgetProgressService;
 use App\Domain\Finance\Budgets\Services\BudgetSnapshotService;
+use App\Domain\Finance\Categories\Exceptions\DuplicateCategoryException;
 use App\Domain\Finance\Cycles\Services\FinancialPeriodService;
+use App\Http\Requests\StoreBudgetCategoryRequest;
 use App\Http\Requests\UpdateBudgetRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +64,19 @@ class BudgetController extends Controller
             'progress' => $progress->forPeriod($user, $period),
             'categories' => $categories,
         ]);
+    }
+
+    public function storeCategory(StoreBudgetCategoryRequest $request, AddBudgetCategoryAction $add): RedirectResponse
+    {
+        $data = $request->validated();
+
+        try {
+            $add->execute($request->user(), $data['name'], (int) ($data['amount'] ?? 0), $data['apply_to']);
+        } catch (DuplicateCategoryException $e) {
+            throw ValidationException::withMessages(['name' => $e->getMessage()]);
+        }
+
+        return to_route('budgets.index');
     }
 
     public function update(UpdateBudgetRequest $request, UpdateBudgetPlanAction $update): RedirectResponse

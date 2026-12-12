@@ -14,6 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::resource('accounts', AccountController::class)->only(['index', 'store']);
     Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store']);
+    Route::post('budgets/categories', [BudgetController::class, 'storeCategory'])->name('budgets.categories.store');
     Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::put('budgets', [BudgetController::class, 'update'])->name('budgets.update');
     Route::get('settings/financial-cycle', [FinancialCycleController::class, 'edit'])->name('financial-cycle.edit');

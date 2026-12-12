@@ -42,7 +42,11 @@ class BudgetSnapshotService
                 'status' => 'active',
             ]);
 
-            foreach ($plan->items as $item) {
+            $items = $plan->items()
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                ->get();
+
+            foreach ($items as $item) {
                 BudgetPeriodItem::create([
                     'budget_period_id' => $snapshot->id,
                     'category_id' => $item->category_id,
