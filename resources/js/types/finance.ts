@@ -86,3 +86,28 @@ export interface DashboardOverview {
         net: number;
     };
 }
+
+export type CycleType = 'calendar_monthly' | 'payday' | 'custom';
+
+export const CYCLE_TYPE_LABELS: Record<CycleType, string> = {
+    calendar_monthly: 'Kalender Bulanan (tanggal 1)',
+    payday: 'Tanggal Gajian',
+    custom: 'Kustom',
+};
+
+export type PeriodKey = 'current' | 'previous' | 'custom';
+
+export interface SelectedPeriod {
+    key: PeriodKey;
+    start: string;
+    end: string;
+}
+
+export interface CycleHistoryItem {
+    id: string;
+    cycle_type: CycleType;
+    anchor_day: number | null;
+    effective_from: string;
+    cycle_label: string | null;
+    is_initial: boolean;
+}

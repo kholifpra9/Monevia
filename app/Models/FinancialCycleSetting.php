@@ -13,6 +13,8 @@ class FinancialCycleSetting extends Model
     use HasUuids;
 
     const UPDATED_AT = null;
+    
+    public const EPOCH = '1970-01-01';
 
     protected $fillable = [
         'user_id', 'cycle_type', 'anchor_day', 'effective_from', 'timezone', 'cycle_label',

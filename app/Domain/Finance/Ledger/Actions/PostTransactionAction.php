@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Ledger\Actions;
 
+use App\Domain\Finance\Cycles\Services\FinancialPeriodService;
 use App\Domain\Finance\Ledger\Data\JournalLine;
 use App\Domain\Finance\Ledger\Exceptions\InvalidJournalException;
 use App\Enums\TransactionStatus;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 
 class PostTransactionAction
 {
+    public function __construct(
+        private readonly FinancialPeriodService $periods,
+    ) {}
+    
     /**
      * @param  array<string, mixed>  $attributes  transaction_type, amount, transaction_date, dst.
      * @param  list<JournalLine>  $lines
@@ -22,9 +27,12 @@ class PostTransactionAction
         $this->assertValid($user, (int) $attributes['amount'], $lines);
 
         return DB::transaction(function () use ($user, $attributes, $lines) {
+            $period = $this->periods->resolve($user, $attributes['transaction_date']);
+
             $transaction = Transaction::create([
                 ...$attributes,
                 'user_id' => $user->id,
+                'financial_period_id' => $period->id,
                 'status' => TransactionStatus::Posted,
                 'posted_at' => now(),
             ]);

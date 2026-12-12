@@ -30,11 +30,15 @@ const mainNavItems: NavItem[] = [
         href: '/transactions',
         icon: ArrowLeftRight ,
     },
+    {   title: 'Periode Keuangan', 
+        href: '/settings/financial-cycle',
+        icon: BookOpen ,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
+        title: 'Pengaturan',
         href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },

@@ -12,8 +12,12 @@ import {
 
 import { formatRupiah, formatShortDate } from '@/lib/format';
 import { dashboard } from '@/routes';
+import { PeriodSelector } from '@/components/period-selector';
 import {
     ACCOUNT_TYPE_LABELS,
+    
+    SelectedPeriod,
+    
     type DashboardOverview,
     type TransactionItem,
 } from '@/types/finance';
@@ -21,6 +25,7 @@ import {
 interface Props {
     overview: DashboardOverview;
     recent_transactions: TransactionItem[];
+    selected_period: SelectedPeriod
 }
 
 interface StatProps {
@@ -92,6 +97,7 @@ function AccountCard({
 export default function Dashboard({
     overview,
     recent_transactions,
+    selected_period,
 }: Props) {
     const { period, primary_account, accounts } = overview;
 
@@ -111,8 +117,7 @@ export default function Dashboard({
                         Ringkasan Keuangan
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Periode {formatShortDate(period.start)} –{' '}
-                        {formatShortDate(period.end)}
+                        <PeriodSelector selected={selected_period} />
                     </p>
                 </div>
 
