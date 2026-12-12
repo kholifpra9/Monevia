@@ -2,7 +2,6 @@
 
 namespace App\Domain\Finance\Ledger\Actions;
 
-use App\Domain\Finance\Cycles\Services\FinancialPeriodService;
 use App\Domain\Finance\Ledger\Exceptions\InvalidJournalException;
 use App\Enums\TransactionStatus;
 use App\Models\JournalEntry;
@@ -11,10 +10,6 @@ use Illuminate\Support\Facades\DB;
 
 class ReverseTransactionAction
 {
-    public function __construct(
-        private readonly FinancialPeriodService $periods,
-    ) {}
-
     public function execute(Transaction $original, ?string $reason = null): Transaction
     {
         return DB::transaction(function () use ($original, $reason) {
@@ -25,9 +20,6 @@ class ReverseTransactionAction
                 throw new InvalidJournalException('Hanya transaksi yang sudah diposting yang dapat direversal.');
             }
 
-            $today = now()->toDateString();
-            $period = $this->periods->resolve($original->user, $today);
-
             $reversal = Transaction::create([
                 'user_id' => $original->user_id,
                 'transaction_type' => $original->transaction_type,
@@ -36,9 +28,9 @@ class ReverseTransactionAction
                 'from_account_id' => $original->from_account_id,
                 'to_account_id' => $original->to_account_id,
                 'loan_id' => $original->loan_id,
-                'financial_period_id' => $period->id,
+                'financial_period_id' => $original->financial_period_id,
                 'counterparty_name' => $original->counterparty_name,
-                'transaction_date' => $today,
+                'transaction_date' => $original->transaction_date->toDateString(),
                 'description' => trim('Reversal. '.($reason ?? '')),
                 'status' => TransactionStatus::Posted,
                 'posted_at' => now(),

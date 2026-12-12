@@ -128,15 +128,12 @@ it('moves only transactions on or after the effective date', function () {
         ->and($openingPeriod->end_date->toDateString())->toBe('2026-12-25');
 });
 
-it('gives a reversal the period of its own date', function () {
+it('puts a reversal in the same period as the original', function () {
     $income = ($this->earn)('2026-12-05');
 
     $this->travelTo(CarbonImmutable::parse('2027-01-15 09:00:00'));
     $reversal = app(ReverseTransactionAction::class)->execute($income);
 
-    $reversalPeriod = FinancialPeriod::find($reversal->financial_period_id);
-    $originalPeriod = FinancialPeriod::find($income->financial_period_id);
-
-    expect($reversalPeriod->start_date->toDateString())->toBe('2027-01-01')
-        ->and($originalPeriod->start_date->toDateString())->toBe('2026-12-01');
+    expect($reversal->financial_period_id)->toBe($income->financial_period_id)
+        ->and($reversal->transaction_date->toDateString())->toBe('2026-12-05');
 });
