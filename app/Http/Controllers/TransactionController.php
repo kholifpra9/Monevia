@@ -11,6 +11,7 @@ use App\Domain\Finance\Transactions\Exceptions\InvalidTransactionException;
 use App\Enums\TransactionType;
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
+use App\Support\TransactionPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,19 +35,7 @@ class TransactionController extends Controller
             ->orderByDesc('created_at')
             ->paginate(20)
             ->withQueryString()
-            ->through(fn (Transaction $t) => [
-                'id' => $t->id,
-                'type' => $t->transaction_type->value,
-                'status' => $t->status->value,
-                'is_reversal' => $t->reversal_of_id !== null,
-                'amount' => $t->amount,
-                'transaction_date' => $t->transaction_date->toDateString(),
-                'description' => $t->description,
-                'counterparty_name' => $t->counterparty_name,
-                'category' => $t->category?->name,
-                'from_account' => $t->fromAccount?->name,
-                'to_account' => $t->toAccount?->name,
-            ]);
+            ->through(fn (Transaction $t) => TransactionPresenter::toArray($t));
 
         return Inertia::render('transactions/index', [
             'transactions' => $transactions,

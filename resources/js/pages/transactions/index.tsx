@@ -1,15 +1,13 @@
 import { Head, Link, router } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
-import { formatRupiah } from '@/lib/format';
 import {
-    TRANSACTION_TYPE_LABELS,
     type Paginated,
     type TransactionItem,
 } from '@/types/finance';
+import { TransactionRow } from '@/components/transaction-row';
 
 interface Props {
     transactions: Paginated<TransactionItem>;
@@ -69,35 +67,9 @@ export default function TransactionsIndex({ transactions, filters }: Props) {
                 )}
 
                 <div className="flex flex-col gap-2">
-                    {transactions.data.map((t) => {
-                        const dir = direction(t);
-                        const sign = dir === 1 ? '+' : dir === -1 ? '-' : '';
-                        const color =
-                            dir === 1 ? 'text-green-600' : dir === -1 ? 'text-red-600' : 'text-foreground';
-
-                        return (
-                            <Card key={t.id}>
-                                <CardContent className="flex items-center justify-between gap-4 py-3">
-                                    <div className="min-w-0">
-                                        <p className={`font-medium ${t.status === 'reversed' ? 'line-through' : ''}`}>
-                                            {t.is_reversal ? 'Pembatalan · ' : ''}
-                                            {TRANSACTION_TYPE_LABELS[t.type]}
-                                        </p>
-                                        <p className="truncate text-xs text-muted-foreground">{subtitle(t)}</p>
-                                        <p className="truncate text-xs text-muted-foreground">
-                                            {t.transaction_date}
-                                            {t.counterparty_name ? ` · ${t.counterparty_name}` : ''}
-                                            {t.description ? ` · ${t.description}` : ''}
-                                        </p>
-                                    </div>
-                                    <p className={`shrink-0 font-semibold tabular-nums ${color}`}>
-                                        {sign}
-                                        {formatRupiah(t.amount)}
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
+                    {transactions.data.map((t) => (
+                        <TransactionRow key={t.id} transaction={t} />
+                    ))}
                 </div>
 
                 {transactions.last_page > 1 && (

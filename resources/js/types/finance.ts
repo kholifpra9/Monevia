@@ -72,3 +72,17 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
     borrowing: 'Pinjaman Diterima',
     borrowing_repayment: 'Pembayaran Utang',
 };
+
+export interface DashboardOverview {
+    liquid_balance: number;
+    cash_balance: number;
+    primary_account: AccountSummary | null;
+    accounts: AccountSummary[];
+    period: {
+        start: string;
+        end: string;
+        income: number;
+        expense: number;
+        net: number;
+    };
+}
