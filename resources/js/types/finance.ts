@@ -15,3 +15,60 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
     cash: 'Tunai',
     other: 'Lainnya',
 };
+
+export type TransactionType =
+    | 'income'
+    | 'expense'
+    | 'transfer'
+    | 'adjustment'
+    | 'opening_balance'
+    | 'loan_disbursement'
+    | 'loan_repayment'
+    | 'borrowing'
+    | 'borrowing_repayment';
+
+export interface TransactionItem {
+    id: string;
+    type: TransactionType;
+    status: 'draft' | 'posted' | 'reversed';
+    is_reversal: boolean;
+    amount: number;
+    transaction_date: string;
+    description: string | null;
+    counterparty_name: string | null;
+    category: string | null;
+    from_account: string | null;
+    to_account: string | null;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}
+
+export interface AccountOption {
+    id: string;
+    name: string;
+    balance: number;
+}
+
+export interface CategoryOption {
+    id: string;
+    name: string;
+}
+
+export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
+    income: 'Pemasukan',
+    expense: 'Pengeluaran',
+    transfer: 'Transfer',
+    adjustment: 'Penyesuaian',
+    opening_balance: 'Saldo Awal',
+    loan_disbursement: 'Pinjaman Diberikan',
+    loan_repayment: 'Pengembalian Piutang',
+    borrowing: 'Pinjaman Diterima',
+    borrowing_repayment: 'Pembayaran Utang',
+};

@@ -25,6 +25,13 @@ class CalculateAccountBalanceService
             : $credit - $debit;
     }
 
+    public function forAccount(Account $account): int
+    {
+        return $this->forAccounts(
+            new Collection([$account])
+        )[$account->id] ?? 0;
+    }
+
     /**
      * @param  Collection<int, Account>  $accounts
      * @return array<string, int>  account id => saldo

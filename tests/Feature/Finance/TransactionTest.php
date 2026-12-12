@@ -21,23 +21,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function makeAccount(User $user, string $name, AccountType $type, int $initial): Account
-{
-    return app(CreateAccountAction::class)->execute($user, [
-        'name' => $name,
-        'account_type' => $type,
-        'initial_balance' => $initial,
-    ]);
-}
-
-function categoryNamed(User $user, string $name, CategoryType $type): Category
-{
-    return Category::where('user_id', $user->id)
-        ->where('name', $name)
-        ->where('category_type', $type)
-        ->firstOrFail();
-}
-
 beforeEach(function () {
     $this->user = User::factory()->create();
     app(SeedDefaultCategoriesAction::class)->execute($this->user);

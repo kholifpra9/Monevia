@@ -2,6 +2,12 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Domain\Finance\Accounts\Actions\CreateAccountAction;
+use App\Enums\AccountType;
+use App\Enums\CategoryType;
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,4 +53,21 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function makeAccount(User $user, string $name, AccountType $type, int $initial): Account
+{
+    return app(CreateAccountAction::class)->execute($user, [
+        'name' => $name,
+        'account_type' => $type,
+        'initial_balance' => $initial,
+    ]);
+}
+
+function categoryNamed(User $user, string $name, CategoryType $type): Category
+{
+    return Category::where('user_id', $user->id)
+        ->where('name', $name)
+        ->where('category_type', $type)
+        ->firstOrFail();
 }
