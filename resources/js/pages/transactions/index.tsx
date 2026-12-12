@@ -2,7 +2,6 @@ import { Head, Link, router } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import {
     type Paginated,
     type TransactionItem,
@@ -40,7 +39,7 @@ export default function TransactionsIndex({ transactions, filters }: Props) {
     }
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Transaksi', href: '/transactions' }]}>
+        <>
             <Head title="Transaksi" />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
@@ -86,6 +85,15 @@ export default function TransactionsIndex({ transactions, filters }: Props) {
                     </div>
                 )}
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+TransactionsIndex.layout = {
+    breadcrumbs: [
+        {
+            title: 'Transaksi',
+            href: '/transactions',
+        },
+    ],
+};

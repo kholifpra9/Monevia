@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import type { AccountOption, CategoryOption } from '@/types/finance';
 
@@ -54,12 +53,7 @@ export default function CreateTransaction({ accounts, categories }: Props) {
     }
 
     return (
-        <AppLayout
-            breadcrumbs={[
-                { title: 'Transaksi', href: '/transactions' },
-                { title: 'Catat', href: '/transactions/create' },
-            ]}
-        >
+        <>
             <Head title="Catat Transaksi" />
 
             <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4">
@@ -202,6 +196,19 @@ export default function CreateTransaction({ accounts, categories }: Props) {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+CreateTransaction.layout = {
+    breadcrumbs: [
+        {
+            title: 'Transaksi',
+            href: '/transactions',
+        },
+        {
+            title: 'Catat',
+            href: '/transactions/create',
+        },
+    ],
+};

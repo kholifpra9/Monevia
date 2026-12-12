@@ -1,14 +1,21 @@
-import { Head, useForm } from '@inertiajs/react';
-import { Wallet } from 'lucide-react';
-import { FormEvent } from 'react';
+
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Wallet, Plus, Landmark } from 'lucide-react';
+import { type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+
 import { formatRupiah } from '@/lib/format';
 import { ACCOUNT_TYPE_LABELS, type AccountSummary, type AccountType } from '@/types/finance';
 
@@ -28,146 +35,355 @@ export default function AccountsIndex({ accounts, total_balance }: Props) {
 
     function submit(e: FormEvent) {
         e.preventDefault();
+
         post('/accounts', {
             preserveScroll: true,
             onSuccess: () => reset(),
         });
     }
 
-    const previewBalance = data.initial_balance ? Number(data.initial_balance) : null;
+    const previewBalance = data.initial_balance
+        ? Number(data.initial_balance)
+        : null;
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Rekening', href: '/accounts' }]}>
+        <>
             <Head title="Rekening" />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+            <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+
+                {/* Page Header */}
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            Rekening
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Kelola rekening dan pantau seluruh saldo keuanganmu.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Total Balance */}
                 <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Total Uang</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-3xl font-semibold">{formatRupiah(total_balance)}</p>
+                    <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div className="flex items-center gap-4">
+                            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                                <Wallet className="size-6 text-primary" />
+                            </div>
+
+                            <div>
+                                <p className="text-sm font-medium text-muted-foreground">
+                                    Total Uang
+                                </p>
+                                <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+                                    {formatRupiah(total_balance)}
+                                </p>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Gabungan seluruh saldo rekening
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="rounded-lg bg-muted/50 px-4 py-3 sm:text-right">
+                            <p className="text-xs text-muted-foreground">
+                                Total Rekening
+                            </p>
+                            <p className="text-xl font-semibold tabular-nums">
+                                {accounts.length}
+                            </p>
+                        </div>
                     </CardContent>
                 </Card>
 
-                <section className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold">Daftar Rekening</h2>
+                {/* Main Content */}
+                <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_0.8fr]">
 
-                    {accounts.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            Belum ada rekening. Tambahkan rekening pertama Anda di bawah.
-                        </p>
-                    )}
+                    {/* Account List */}
+                    <section className="min-w-0 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-lg font-semibold">
+                                    Daftar Rekening
+                                </h2>
+                                <p className="text-sm text-muted-foreground">
+                                    Semua rekening yang kamu miliki.
+                                </p>
+                            </div>
+                        </div>
 
-                    {accounts.map((account) => (
-                        <Card key={account.id}>
-                            <CardContent className="flex items-center justify-between gap-4 py-4">
-                                <div className="flex items-center gap-3">
-                                    <Wallet className="size-5 text-muted-foreground" />
+                        {accounts.length > 0 ? (
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                                {accounts.map((account) => (
+                                    <Card
+                                        key={account.id}
+                                        className={
+                                            account.is_primary
+                                                ? 'border-primary/40'
+                                                : ''
+                                        }
+                                    >
+                                        <CardContent className="p-4 sm:p-5">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <div
+                                                        className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+                                                            account.is_primary
+                                                                ? 'bg-primary/10 text-primary'
+                                                                : 'bg-muted text-muted-foreground'
+                                                        }`}
+                                                    >
+                                                        <Landmark className="size-5" />
+                                                    </div>
+
+                                                    <div className="min-w-0">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <p className="truncate font-semibold">
+                                                                {account.name}
+                                                            </p>
+
+                                                            {account.is_primary && (
+                                                                <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                                                                    Utama
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        <p className="mt-1 text-xs text-muted-foreground">
+                                                            {ACCOUNT_TYPE_LABELS[account.account_type]}
+                                                        </p>
+
+                                                        {account.provider_name && (
+                                                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                                {account.provider_name}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-5 border-t pt-3">
+                                                <p className="text-xs text-muted-foreground">
+                                                    Saldo tersedia
+                                                </p>
+                                                <p className="mt-1 text-lg font-bold tabular-nums">
+                                                    {formatRupiah(account.balance)}
+                                                </p>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                            </div>
+                        ) : (
+                            <Card>
+                                <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+                                    <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+                                        <Wallet className="size-7 text-muted-foreground" />
+                                    </div>
+
                                     <div>
                                         <p className="font-medium">
-                                            {account.name}
-                                            {account.is_primary && (
-                                                <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
-                                                    Utama
-                                                </span>
-                                            )}
+                                            Belum ada rekening
                                         </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {ACCOUNT_TYPE_LABELS[account.account_type]}
-                                            {account.provider_name ? ` · ${account.provider_name}` : ''}
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Tambahkan rekening pertamamu untuk mulai
+                                            mengelola keuangan.
+                                        </p>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </section>
+
+                    {/* Create Account Form */}
+                    <section className="min-w-0">
+                        <Card>
+                            <CardHeader>
+                                <div className="flex items-center gap-3">
+                                    <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
+                                        <Plus className="size-5 text-primary" />
+                                    </div>
+
+                                    <div>
+                                        <CardTitle className="text-base">
+                                            Tambah Rekening
+                                        </CardTitle>
+                                        <p className="mt-1 text-xs text-muted-foreground">
+                                            Masukkan informasi rekening baru.
                                         </p>
                                     </div>
                                 </div>
-                                <p className="font-semibold tabular-nums">{formatRupiah(account.balance)}</p>
+                            </CardHeader>
+
+                            <CardContent>
+                                <form onSubmit={submit} className="space-y-5">
+
+                                    {/* Account Name */}
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="name">
+                                            Nama Rekening
+                                        </Label>
+
+                                        <Input
+                                            id="name"
+                                            value={data.name}
+                                            onChange={(e) =>
+                                                setData('name', e.target.value)
+                                            }
+                                            placeholder="Contoh: BCA Utama"
+                                        />
+
+                                        {errors.name && (
+                                            <p className="text-sm text-destructive">
+                                                {errors.name}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Account Type */}
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="account_type">
+                                            Jenis Rekening
+                                        </Label>
+
+                                        <Select
+                                            value={data.account_type}
+                                            onValueChange={(value) =>
+                                                setData('account_type', value as AccountType)
+                                            }
+                                        >
+                                            <SelectTrigger id="account_type">
+                                                <SelectValue placeholder="Pilih jenis rekening" />
+                                            </SelectTrigger>
+
+                                            <SelectContent>
+                                                {Object.entries(ACCOUNT_TYPE_LABELS).map(
+                                                    ([value, label]) => (
+                                                        <SelectItem
+                                                            key={value}
+                                                            value={value}
+                                                        >
+                                                            {label}
+                                                        </SelectItem>
+                                                    ),
+                                                )}
+                                            </SelectContent>
+                                        </Select>
+
+                                        {errors.account_type && (
+                                            <p className="text-sm text-destructive">
+                                                {errors.account_type}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Provider */}
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="provider_name">
+                                            Penyedia
+                                            <span className="ml-1 font-normal text-muted-foreground">
+                                                (Opsional)
+                                            </span>
+                                        </Label>
+
+                                        <Input
+                                            id="provider_name"
+                                            value={data.provider_name}
+                                            onChange={(e) =>
+                                                setData('provider_name', e.target.value)
+                                            }
+                                            placeholder="Contoh: Bank Central Asia"
+                                        />
+
+                                        {errors.provider_name && (
+                                            <p className="text-sm text-destructive">
+                                                {errors.provider_name}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Initial Balance */}
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="initial_balance">
+                                            Saldo Awal
+                                        </Label>
+
+                                        <Input
+                                            id="initial_balance"
+                                            inputMode="numeric"
+                                            value={data.initial_balance}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'initial_balance',
+                                                    e.target.value.replace(/\D/g, ''),
+                                                )
+                                            }
+                                            placeholder="0"
+                                        />
+
+                                        {previewBalance !== null && (
+                                            <p className="text-xs font-medium text-primary">
+                                                {formatRupiah(previewBalance)}
+                                            </p>
+                                        )}
+
+                                        {errors.initial_balance && (
+                                            <p className="text-sm text-destructive">
+                                                {errors.initial_balance}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Primary Account */}
+                                    <div className="flex items-start gap-3 rounded-lg border p-3">
+                                        <Checkbox
+                                            id="is_primary"
+                                            checked={data.is_primary}
+                                            onCheckedChange={(checked) =>
+                                                setData('is_primary', checked === true)
+                                            }
+                                        />
+
+                                        <div className="grid gap-1">
+                                            <Label
+                                                htmlFor="is_primary"
+                                                className="cursor-pointer font-medium"
+                                            >
+                                                Jadikan rekening utama
+                                            </Label>
+
+                                            <p className="text-xs text-muted-foreground">
+                                                Gunakan rekening ini sebagai rekening
+                                                utama kamu.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Submit */}
+                                    <Button
+                                        type="submit"
+                                        className="w-full"
+                                        disabled={processing}
+                                    >
+                                        {processing
+                                            ? 'Menyimpan...'
+                                            : 'Simpan Rekening'}
+                                    </Button>
+                                </form>
                             </CardContent>
                         </Card>
-                    ))}
-                </section>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Tambah Rekening</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={submit} className="flex flex-col gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nama Rekening</Label>
-                                <Input
-                                    id="name"
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    placeholder="Contoh: BCA"
-                                />
-                                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label>Jenis</Label>
-                                <Select
-                                    value={data.account_type}
-                                    onValueChange={(value) => setData('account_type', value as AccountType)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Pilih jenis rekening" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {Object.entries(ACCOUNT_TYPE_LABELS).map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>
-                                                {label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                {errors.account_type && (
-                                    <p className="text-sm text-destructive">{errors.account_type}</p>
-                                )}
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="provider_name">Penyedia (opsional)</Label>
-                                <Input
-                                    id="provider_name"
-                                    value={data.provider_name}
-                                    onChange={(e) => setData('provider_name', e.target.value)}
-                                    placeholder="Contoh: Bank Central Asia"
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="initial_balance">Saldo Awal</Label>
-                                <Input
-                                    id="initial_balance"
-                                    inputMode="numeric"
-                                    value={data.initial_balance}
-                                    // hanya digit; backend tetap memvalidasi
-                                    onChange={(e) => setData('initial_balance', e.target.value.replace(/\D/g, ''))}
-                                    placeholder="0"
-                                />
-                                {previewBalance !== null && (
-                                    <p className="text-xs text-muted-foreground">{formatRupiah(previewBalance)}</p>
-                                )}
-                                {errors.initial_balance && (
-                                    <p className="text-sm text-destructive">{errors.initial_balance}</p>
-                                )}
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <Checkbox
-                                    id="is_primary"
-                                    checked={data.is_primary}
-                                    onCheckedChange={(checked) => setData('is_primary', checked === true)}
-                                />
-                                <Label htmlFor="is_primary">Jadikan rekening utama</Label>
-                            </div>
-
-                            <Button type="submit" disabled={processing}>
-                                Simpan Rekening
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                    </section>
+                </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AccountsIndex.layout = {
+    breadcrumbs: [
+        {
+            title: 'Rekening',
+            href: '/accounts',
+        },
+    ],
+};
