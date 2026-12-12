@@ -9,9 +9,10 @@ import type { SelectedPeriod } from '@/types/finance';
 interface Props {
     selected: SelectedPeriod;
     path?: string;
+    allowCustom?: boolean;
 }
 
-export function PeriodSelector({ selected, path = '/dashboard' }: Props) {
+export function PeriodSelector({ selected, path = '/dashboard', allowCustom = true }: Props) {
     const [showCustom, setShowCustom] = useState(selected.key === 'custom');
     const [from, setFrom] = useState(selected.start);
     const [to, setTo] = useState(selected.end);
@@ -43,16 +44,18 @@ export function PeriodSelector({ selected, path = '/dashboard' }: Props) {
                 >
                     Periode Lalu
                 </Button>
-                <Button
-                    size="sm"
-                    variant={showCustom || selected.key === 'custom' ? 'default' : 'outline'}
-                    onClick={() => setShowCustom(true)}
-                >
-                    Kustom
-                </Button>
+                {allowCustom && (
+                    <Button
+                        size="sm"
+                        variant={showCustom || selected.key === 'custom' ? 'default' : 'outline'}
+                        onClick={() => setShowCustom(true)}
+                    >
+                        Kustom
+                    </Button>
+                )}
             </div>
 
-            {showCustom && (
+            {allowCustom && showCustom && (
                 <div className="flex flex-wrap items-center gap-2">
                     <Input type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
                     <span className="text-sm text-muted-foreground">sampai</span>

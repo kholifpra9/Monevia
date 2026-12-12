@@ -16,16 +16,22 @@ import { PeriodSelector } from '@/components/period-selector';
 import {
     ACCOUNT_TYPE_LABELS,
     
+    BudgetItem,
+    
+    BudgetProgress,
+    
     SelectedPeriod,
     
     type DashboardOverview,
     type TransactionItem,
 } from '@/types/finance';
+import { BudgetItemRow } from '@/components/budget-item-row';
 
 interface Props {
     overview: DashboardOverview;
     recent_transactions: TransactionItem[];
-    selected_period: SelectedPeriod
+    selected_period: SelectedPeriod;
+    budget_overview: { totals: BudgetProgress['totals']; items: BudgetItem[] } | null;
 }
 
 interface StatProps {
@@ -98,6 +104,7 @@ export default function Dashboard({
     overview,
     recent_transactions,
     selected_period,
+    budget_overview,
 }: Props) {
     const { period, primary_account, accounts } = overview;
 
@@ -174,6 +181,20 @@ export default function Dashboard({
                         />
                     </div>
                 </section>
+
+                {budget_overview && (
+                    <section className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-lg font-semibold">Anggaran</h2>
+                            <Link href="/budgets" className="text-sm text-primary">
+                                Kelola
+                            </Link>
+                        </div>
+                        {budget_overview.items.map((item) => (
+                            <BudgetItemRow key={item.category_id} item={item} />
+                        ))}
+                    </section>
+                )}
 
                 {/* Accounts & Transactions */}
                 <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">

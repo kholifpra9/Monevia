@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Budgets\Services\BudgetProgressService;
+use App\Domain\Finance\Budgets\Services\BudgetSnapshotService;
 use App\Domain\Finance\Cycles\Services\FinancialPeriodService;
 use App\Domain\Finance\Dashboard\Services\DashboardOverviewService;
 use App\Support\TransactionPresenter;
@@ -17,6 +19,8 @@ class DashboardController extends Controller
         Request $request,
         DashboardOverviewService $overview,
         FinancialPeriodService $periods,
+        BudgetProgressService $budgetProgress,
+        BudgetSnapshotService $snapshots
     ): Response {
         $user = $request->user();
 
@@ -36,6 +40,25 @@ class DashboardController extends Controller
             $from = $range->start;
             $to = $range->end;
         }
+        
+        $budgetOverview = null;
+
+        if ($key !== 'custom') {
+            $periodRow = $periods->resolve($user, $from);
+
+            if ($key === 'current') {
+                $snapshots->ensureFor($user, $periodRow);
+            }
+
+            $full = $budgetProgress->forPeriod($user, $periodRow);
+
+            if ($full['has_budget']) {
+                $budgetOverview = [
+                    'totals' => $full['totals'],
+                    'items' => collect($full['items'])->sortByDesc('progress')->take(5)->values(),
+                ];
+            }
+        }
 
         $recent = $user->transactions()
             ->with(['category:id,name', 'fromAccount:id,name', 'toAccount:id,name'])
@@ -54,6 +77,7 @@ class DashboardController extends Controller
                 'end' => $to->toDateString(),
             ],
             'recent_transactions' => $recent,
+            'budget_overview' => $budgetOverview,
         ]);
     }
 }

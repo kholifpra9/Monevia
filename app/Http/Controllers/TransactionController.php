@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Budgets\Services\BudgetAlertService;
 use App\Domain\Finance\Ledger\Services\CalculateAccountBalanceService;
 use App\Domain\Finance\Transactions\Actions\RecordExpenseAction;
 use App\Domain\Finance\Transactions\Actions\RecordIncomeAction;
@@ -75,12 +76,13 @@ class TransactionController extends Controller
         RecordIncomeAction $income,
         RecordExpenseAction $expense,
         TransferMoneyAction $transfer,
+        BudgetAlertService $budgetAlerts,
     ): RedirectResponse {
         $user = $request->user();
         $data = $request->validated();
 
         try {
-            match ($data['type']) {
+            $transaction = match ($data['type']) {
                 'income' => $income->execute($user, $data),
                 'expense' => $expense->execute($user, $data),
                 'transfer' => $transfer->execute($user, $data),
@@ -91,6 +93,16 @@ class TransactionController extends Controller
             throw ValidationException::withMessages(['form' => $e->getMessage()]);
         }
 
-        return to_route('transactions.index');
+        $redirect = to_route('transactions.index');
+
+        if ($transaction->transaction_type === TransactionType::Expense) {
+            $warning = $budgetAlerts->overbudgetMessage($user, $transaction);
+
+            if ($warning) {
+                $redirect->with('warning', $warning);
+            }
+        }
+
+        return $redirect;
     }
 }

@@ -111,3 +111,25 @@ export interface CycleHistoryItem {
     cycle_label: string | null;
     is_initial: boolean;
 }
+
+export interface BudgetItem {
+    category_id: string;
+    category_name: string;
+    budget: number;
+    used: number;
+    remaining: number;
+    overbudget: number;
+    progress: number;
+}
+
+export interface BudgetProgress {
+    has_budget: boolean;
+    items: BudgetItem[];
+    totals: { budget: number; used: number; remaining: number };
+}
+
+export interface BudgetEditorCategory {
+    id: string;
+    name: string;
+    plan_amount: number;
+}
