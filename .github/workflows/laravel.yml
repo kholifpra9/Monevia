@@ -64,13 +64,13 @@ jobs:
       - name: Validate Composer
         run: composer validate --no-check-publish
 
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
       - name: Prepare Laravel
         run: |
           cp .env.example .env
           php artisan key:generate
-
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Install frontend dependencies
         run: npm ci
