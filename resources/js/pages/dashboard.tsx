@@ -1,4 +1,3 @@
-
 import { Head, Link } from '@inertiajs/react';
 
 import { TransactionRow } from '@/components/transaction-row';
@@ -178,6 +177,28 @@ export default function Dashboard({
                             label="Selisih"
                             value={formatRupiah(period.net)}
                             tone={period.net < 0 ? 'negative' : 'positive'}
+                        />
+                    </div>
+                </section>
+
+                <section className="space-y-3">
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-semibold">
+                            Savings
+                        </h2>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <Stat 
+                            label="Dana Aman"
+                            value={formatRupiah(overview.protected_funds)}
+                            tone='positive'
+                        />
+
+                        <Stat 
+                            label="Tersedia"
+                            value={formatRupiah(overview.available_balance)}
+                            tone='positive'
                         />
                     </div>
                 </section>

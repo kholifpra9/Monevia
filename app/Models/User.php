@@ -69,4 +69,9 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(Category::class);
     }
+
+    public function savingsFunds(): HasMany
+    {
+        return $this->hasMany(SavingsFund::class);
+    }
 }

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeftRight, BookOpen, Calculator, FolderGit2, LayoutGrid, Wallet } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Calculator, FolderGit2, LayoutGrid, PiggyBank, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -33,6 +33,10 @@ const mainNavItems: NavItem[] = [
     {   title: 'Anggaran', 
         href: '/budgets',
         icon: Calculator ,
+    },
+    {   title: 'Tabungan', 
+        href: '/savings',
+        icon: PiggyBank ,
     },
     {   title: 'Periode Keuangan', 
         href: '/settings/financial-cycle',

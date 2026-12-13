@@ -3,8 +3,10 @@
 namespace App\Domain\Finance\Transactions\Services;
 
 use App\Domain\Finance\Ledger\Services\CalculateAccountBalanceService;
+use App\Domain\Finance\Savings\Services\ProtectedFundService;
 use App\Domain\Finance\Transactions\Exceptions\InsufficientBalanceException;
 use App\Domain\Finance\Transactions\Exceptions\InvalidTransactionException;
+use App\Domain\Finance\Transactions\Exceptions\ProtectedFundsInUseException;
 use App\Enums\AccountStatus;
 use App\Enums\CategoryType;
 use App\Models\Account;
@@ -15,6 +17,7 @@ class TransactionGuard
 {
     public function __construct(
         private readonly CalculateAccountBalanceService $balances,
+        private readonly ProtectedFundService $protectedFunds,
     ) {}
 
     /**
@@ -57,7 +60,7 @@ class TransactionGuard
         return $category;
     }
 
-    public function assertSufficientBalance(Account $account, int $amount): void
+    public function assertSufficientBalance(Account $account, int $amount, int $protectedDraw = 0): void
     {
         $balance = $this->balances->forAccount($account);
 
@@ -66,6 +69,19 @@ class TransactionGuard
 
             throw new InsufficientBalanceException(
                 "Saldo {$account->name} tidak cukup. Saldo saat ini Rp{$formatted}."
+            );
+        }
+
+        // Dana terlindungi yang tetap tertahan setelah transaksi ini
+        $stillProtected = max(0, $this->protectedFunds->protectedOnAccount($account) - $protectedDraw);
+        $available = $balance - $stillProtected;
+
+        if ($amount > $available) {
+            $formatted = number_format(max(0, $available), 0, ',', '.');
+
+            throw new ProtectedFundsInUseException(
+                "Saldo {$account->name} yang bebas dipakai hanya Rp{$formatted}, sisanya Dana Aman. ".
+                'Pilih dana yang dipakai atau kurangi nominal.'
             );
         }
     }

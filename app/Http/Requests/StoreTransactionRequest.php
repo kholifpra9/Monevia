@@ -33,6 +33,11 @@ class StoreTransactionRequest extends FormRequest
             'counterparty_name' => ['nullable', 'string', 'max:100'],
         ];
 
+        $fundRules = [
+            'protected_fund_id' => ['nullable', 'uuid', Rule::exists('savings_funds', 'id')->where('user_id', $userId)],
+            'protected_amount' => ['nullable', 'integer', 'min:1', 'lte:amount'],
+        ];
+
         $specific = match ($this->input('type')) {
             'income' => [
                 'to_account_id' => ['bail', 'required', 'uuid', $account()],
@@ -41,11 +46,11 @@ class StoreTransactionRequest extends FormRequest
             'expense' => [
                 'from_account_id' => ['bail', 'required', 'uuid', $account()],
                 'category_id' => ['bail', 'required', 'uuid', $category('expense')],
-            ],
+            ] + $fundRules,
             'transfer' => [
                 'from_account_id' => ['bail', 'required', 'uuid', $account()],
                 'to_account_id' => ['bail', 'required', 'uuid', 'different:from_account_id', $account()],
-            ],
+            ] + $fundRules,
             default => [],
         };
 

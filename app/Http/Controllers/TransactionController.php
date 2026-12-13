@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Domain\Finance\Budgets\Services\BudgetAlertService;
 use App\Domain\Finance\Ledger\Services\CalculateAccountBalanceService;
+use App\Domain\Finance\Savings\Exceptions\InvalidSavingsOperationException;
+use App\Domain\Finance\Savings\Services\ProtectedFundService;
 use App\Domain\Finance\Transactions\Actions\RecordExpenseAction;
 use App\Domain\Finance\Transactions\Actions\RecordIncomeAction;
 use App\Domain\Finance\Transactions\Actions\TransferMoneyAction;
@@ -44,12 +46,20 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function create(Request $request, CalculateAccountBalanceService $balances): Response
+    public function create(Request $request, ProtectedFundService $protectedFunds): Response
     {
         $user = $request->user();
 
-        $accounts = $user->accounts()->active()->orderBy('display_order')->get();
-        $balanceMap = $balances->forAccounts($accounts);
+        $accounts = $protectedFunds->accountOverview($user);   // id, name, balance, protected, available
+        $held = $protectedFunds->fundBalancesByAccount($user);
+
+        $funds = $user->savingsFunds()->orderBy('name')->get(['id', 'name'])
+            ->map(fn ($f) => [
+                'id' => $f->id,
+                'name' => $f->name,
+                'by_account' => (object) ($held[$f->id] ?? []),
+            ])
+            ->values();
 
         $categories = $user->categories()
             ->where('is_active', true)
@@ -59,11 +69,8 @@ class TransactionController extends Controller
             ->map(fn ($group) => $group->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values());
 
         return Inertia::render('transactions/create', [
-            'accounts' => $accounts->map(fn ($a) => [
-                'id' => $a->id,
-                'name' => $a->name,
-                'balance' => $balanceMap[$a->id],
-            ])->values(),
+            'accounts' => $accounts,
+            'funds' => $funds,
             'categories' => [
                 'income' => $categories->get('income', []),
                 'expense' => $categories->get('expense', []),
@@ -91,6 +98,8 @@ class TransactionController extends Controller
             throw ValidationException::withMessages(['amount' => $e->getMessage()]);
         } catch (InvalidTransactionException $e) {
             throw ValidationException::withMessages(['form' => $e->getMessage()]);
+        } catch (InvalidSavingsOperationException $e) {
+            throw ValidationException::withMessages(['protected_amount' => $e->getMessage()]);
         }
 
         $redirect = to_route('transactions.index');

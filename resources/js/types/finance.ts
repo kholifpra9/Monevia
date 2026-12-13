@@ -54,6 +54,8 @@ export interface AccountOption {
     id: string;
     name: string;
     balance: number;
+    protected: number;
+    available: number;
 }
 
 export interface CategoryOption {
@@ -85,6 +87,8 @@ export interface DashboardOverview {
         expense: number;
         net: number;
     };
+    protected_funds: number;
+    available_balance: number;
 }
 
 export type CycleType = 'calendar_monthly' | 'payday' | 'custom';
@@ -133,3 +137,48 @@ export interface BudgetEditorCategory {
     name: string;
     plan_amount: number;
 }
+
+export interface FundOption {
+    id: string;
+    name: string;
+    by_account: Record<string, number>;
+}
+
+export interface SavingsFundSummary {
+    id: string;
+    name: string;
+    notes: string | null;
+    target_amount: number;
+    balance: number;
+    target_progress: number;
+    monthly_target: number;
+    contributed: number;
+    contribution_remaining: number;
+    contribution_progress: number;
+}
+
+export type FundEntryKind = 'allocation' | 'release' | 'usage' | 'transfer' | 'reversal';
+
+export interface FundEntry {
+    id: string;
+    entry_type: 'allocation' | 'release';
+    kind: FundEntryKind;
+    amount: number;
+    transaction_date: string;
+    account: string;
+    notes: string | null;
+}
+
+export interface MovementOption {
+    id: string;
+    name: string;
+    limit: number;
+}
+
+export const FUND_ENTRY_LABELS: Record<FundEntryKind, string> = {
+    allocation: 'Alokasi',
+    release: 'Dilepas',
+    usage: 'Dipakai',
+    transfer: 'Dipindahkan',
+    reversal: 'Pembatalan',
+};

@@ -3,6 +3,7 @@
 namespace App\Domain\Finance\Dashboard\Services;
 
 use App\Domain\Finance\Ledger\Services\CalculateAccountBalanceService;
+use App\Domain\Finance\Savings\Services\ProtectedFundService;
 use App\Enums\AccountType;
 use App\Models\Account;
 use App\Models\JournalEntry;
@@ -13,6 +14,7 @@ class DashboardOverviewService
 {
     public function __construct(
         private readonly CalculateAccountBalanceService $balances,
+        private readonly ProtectedFundService $protectedFunds,
     ) {}
 
     /**
@@ -28,6 +30,10 @@ class DashboardOverviewService
     {
         $accounts = $user->accounts()->active()->orderBy('display_order')->get();
         $balanceMap = $this->balances->forAccounts($accounts);
+
+        $protectedMap = $this->protectedFunds->protectedByAccount($user);
+        $protectedTotal = (int) $accounts->sum(fn (Account $a) => $protectedMap[$a->id] ?? 0);
+        $liquid = array_sum($balanceMap);
 
         $items = $accounts->map(fn (Account $a) => [
             'id' => $a->id,
@@ -45,7 +51,9 @@ class DashboardOverviewService
         ['income' => $income, 'expense' => $expense] = $this->periodTotals($user, $from, $to);
 
         return [
-            'liquid_balance' => array_sum($balanceMap),
+            'liquid_balance' => $liquid,
+            'protected_funds' => $protectedTotal,
+            'available_balance' => $liquid - $protectedTotal,
             'cash_balance' => (int) $cash,
             'primary_account' => $items->firstWhere('is_primary', true),
             'accounts' => $items->all(),

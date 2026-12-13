@@ -8,13 +8,15 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatRupiah } from '@/lib/format';
-import type { AccountOption, CategoryOption } from '@/types/finance';
+import type { AccountOption, CategoryOption, FundOption } from '@/types/finance';
+import { ProtectedFundPicker } from '@/components/protected-fund-picker';
 
 type FormType = 'income' | 'expense' | 'transfer';
 
 interface Props {
     accounts: AccountOption[];
     categories: { income: CategoryOption[]; expense: CategoryOption[] };
+    funds: FundOption[];
 }
 
 // Tanggal lokal perangkat dalam format YYYY-MM-DD
@@ -24,7 +26,7 @@ function FieldError({ message }: { message?: string }) {
     return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
 
-export default function CreateTransaction({ accounts, categories }: Props) {
+export default function CreateTransaction({ accounts, categories, funds }: Props) {
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         type: 'expense' as FormType,
         amount: '',
@@ -32,6 +34,8 @@ export default function CreateTransaction({ accounts, categories }: Props) {
         from_account_id: '',
         to_account_id: '',
         category_id: '',
+        protected_fund_id: '',
+        protected_amount: '',
         counterparty_name: '',
         description: '',
     });
@@ -49,7 +53,9 @@ export default function CreateTransaction({ accounts, categories }: Props) {
     }
 
     function accountLabel(a: AccountOption) {
-        return `${a.name} · ${formatRupiah(a.balance)}`;
+        return a.protected > 0
+            ? `${a.name} · ${formatRupiah(a.balance)} (bebas ${formatRupiah(a.available)})`
+            : `${a.name} · ${formatRupiah(a.balance)}`;
     }
 
     return (
@@ -60,7 +66,7 @@ export default function CreateTransaction({ accounts, categories }: Props) {
                 <Tabs
                     value={data.type}
                     onValueChange={(value) => {
-                        setData((prev) => ({ ...prev, type: value as FormType, category_id: '' }));
+                        setData((prev) => ({ ...prev, type: value as FormType, category_id: '', protected_fund_id: '', protected_amount: '' }));
                         clearErrors();
                     }}
                 >
@@ -94,8 +100,8 @@ export default function CreateTransaction({ accounts, categories }: Props) {
                                 <div className="grid gap-2">
                                     <Label>Dari Rekening</Label>
                                     <Select
-                                        value={data.from_account_id}
-                                        onValueChange={(v) => setData('from_account_id', v)}
+                                        value={data.from_account_id}                                        
+                                        onValueChange={(v) => setData((prev) => ({ ...prev, from_account_id: v, protected_fund_id: '', protected_amount: '' }))}
                                     >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih rekening" />
@@ -108,6 +114,16 @@ export default function CreateTransaction({ accounts, categories }: Props) {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <ProtectedFundPicker
+                                        funds={funds}
+                                        accountId={data.from_account_id}
+                                        amount={data.amount}
+                                        fundId={data.protected_fund_id}
+                                        fundAmount={data.protected_amount}
+                                        mode={isTransfer ? 'transfer' : 'expense'}
+                                        onChange={(id, amt) => setData((prev) => ({ ...prev, protected_fund_id: id, protected_amount: amt }))}
+                                        error={errors.protected_amount}
+                                    />
                                     <FieldError message={errors.from_account_id} />
                                 </div>
                             )}

@@ -3,8 +3,10 @@
 namespace App\Domain\Finance\Ledger\Actions;
 
 use App\Domain\Finance\Ledger\Exceptions\InvalidJournalException;
+use App\Enums\SavingsEntryType;
 use App\Enums\TransactionStatus;
 use App\Models\JournalEntry;
+use App\Models\SavingsFundEntry;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\DB;
 
@@ -49,6 +51,24 @@ class ReverseTransactionAction
             }
 
             $original->update(['status' => TransactionStatus::Reversed]);
+
+            SavingsFundEntry::query()
+                ->where('linked_transaction_id', $original->id)
+                ->get()
+                ->each(function (SavingsFundEntry $entry) use ($reversal) {
+                    SavingsFundEntry::create([
+                        'user_id' => $entry->user_id,
+                        'fund_id' => $entry->fund_id,
+                        'account_id' => $entry->account_id,
+                        'entry_type' => $entry->entry_type === SavingsEntryType::Allocation
+                            ? SavingsEntryType::Release
+                            : SavingsEntryType::Allocation,
+                        'amount' => $entry->amount,
+                        'linked_transaction_id' => $reversal->id,
+                        'transaction_date' => $reversal->transaction_date,
+                        'notes' => 'Pembatalan transaksi',
+                    ]);
+                });
 
             return $reversal->load('journalEntries');
         });
