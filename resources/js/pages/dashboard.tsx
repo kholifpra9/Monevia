@@ -120,7 +120,7 @@ export default function Dashboard({
                 {/* Header */}
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
-                        Ringkasan Keuangan
+                        Ringkasan Keuangan Test Deploy CD?
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         <PeriodSelector selected={selected_period} />
