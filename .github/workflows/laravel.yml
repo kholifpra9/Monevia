@@ -92,7 +92,7 @@ jobs:
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-    steps:
+    steps:    
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
@@ -100,24 +100,46 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
         run: |
+          set -e
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/monevia_deploy
           chmod 600 ~/.ssh/monevia_deploy
 
+          # Siapkan SSH Agent
           eval "$(ssh-agent -s)"
-          ssh-add ~/.ssh/monevia_deploy <<< "$SSH_PASSPHRASE"
 
-          echo "=== CHECK SSH AGENT ==="
-          ssh-add -l          
+          # Siapkan mekanisme passphrase non-interaktif
+          cat > ~/.ssh/askpass <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$SSH_PASSPHRASE"
+          EOF
 
+          chmod 700 ~/.ssh/askpass
+
+          export SSH_ASKPASS="$HOME/.ssh/askpass"
+          export SSH_ASKPASS_REQUIRE=force
+          export DISPLAY=:0
+
+          ssh-add ~/.ssh/monevia_deploy </dev/null
+
+          echo "=== SSH AGENT IDENTITIES ==="
+          ssh-add -l
+
+          # Verifikasi fingerprint VPS
           SCAN=$(ssh-keyscan -T 10 -p 22 -t ed25519 "$VPS_HOST" 2>/dev/null)
+
+          if [ -z "$SCAN" ]; then
+            echo "ERROR: Tidak berhasil mengambil host key VPS"
+            exit 1
+          fi
 
           ACTUAL=$(printf '%s\n' "$SCAN" | ssh-keygen -lf - | awk '{print $2}')
 
           if [ "$ACTUAL" != "$VPS_HOST_FINGERPRINT" ]; then
-            echo "ERROR: VPS fingerprint mismatch!"
+            echo "ERROR: VPS fingerprint mismatch"
             exit 1
           fi
 
@@ -129,7 +151,10 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
-          ssh -o StrictHostKeyChecking=yes \
-              "$VPS_USER@$VPS_HOST" \
-              "/var/www/scripts/deploy-monevia.sh"
+          ssh -vv \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "/var/www/scripts/deploy-monevia.sh"
+
 
