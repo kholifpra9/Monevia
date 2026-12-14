@@ -109,6 +109,12 @@ jobs:
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/monevia_deploy <<< "$SSH_PASSPHRASE"
 
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/monevia_deploy <<< "$SSH_PASSPHRASE"
+
+          echo "=== CHECK SSH AGENT ==="
+          ssh-add -l          
+
           SCAN=$(ssh-keyscan -T 10 -p 22 -t ed25519 "$VPS_HOST" 2>/dev/null)
 
           ACTUAL=$(printf '%s\n' "$SCAN" | ssh-keygen -lf - | awk '{print $2}')
