@@ -115,63 +115,58 @@ export default function AccountsIndex({ accounts, total_balance }: Props) {
                         {accounts.length > 0 ? (
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                                 {accounts.map((account) => (
-                                    <Card
-                                        key={account.id}
-                                        className={
-                                            account.is_primary
-                                                ? 'border-primary/40'
-                                                : ''
-                                        }
-                                    >
-                                        <CardContent className="p-4 sm:p-5">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="flex min-w-0 items-center gap-3">
-                                                    <div
-                                                        className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-                                                            account.is_primary
-                                                                ? 'bg-primary/10 text-primary'
-                                                                : 'bg-muted text-muted-foreground'
-                                                        }`}
-                                                    >
-                                                        <Landmark className="size-5" />
-                                                    </div>
-
-                                                    <div className="min-w-0">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <p className="truncate font-semibold">
-                                                                {account.name}
-                                                            </p>
-
-                                                            {account.is_primary && (
-                                                                <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                                                                    Utama
-                                                                </span>
-                                                            )}
+                                    <Link key={account.id} href={`/accounts/${account.id}`}>
+                                        <Card className="transition-colors hover:bg-muted/40">
+                                            <CardContent className="p-4 sm:p-5">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <div
+                                                            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+                                                                account.is_primary
+                                                                    ? 'bg-primary/10 text-primary'
+                                                                    : 'bg-muted text-muted-foreground'
+                                                            }`}
+                                                        >
+                                                            <Landmark className="size-5" />
                                                         </div>
 
-                                                        <p className="mt-1 text-xs text-muted-foreground">
-                                                            {ACCOUNT_TYPE_LABELS[account.account_type]}
-                                                        </p>
+                                                        <div className="min-w-0">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <p className="truncate font-semibold">
+                                                                    {account.name}
+                                                                </p>
 
-                                                        {account.provider_name && (
-                                                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                                                {account.provider_name}
+                                                                {account.is_primary && (
+                                                                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                                                                        Utama
+                                                                    </span>
+                                                                )}
+                                                            </div>
+
+                                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                                {ACCOUNT_TYPE_LABELS[account.account_type]}
                                                             </p>
-                                                        )}
+
+                                                            {account.provider_name && (
+                                                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                                    {account.provider_name}
+                                                                </p>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
-                                            <div className="mt-5 border-t pt-3">
-                                                <p className="text-xs text-muted-foreground">
-                                                    Saldo tersedia
-                                                </p>
-                                                <p className="mt-1 text-lg font-bold tabular-nums">
-                                                    {formatRupiah(account.balance)}
-                                                </p>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
+                                                <div className="mt-5 border-t pt-3">
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Saldo tersedia
+                                                    </p>
+                                                    <p className="mt-1 text-lg font-bold tabular-nums">
+                                                        {formatRupiah(account.balance)}
+                                                    </p>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    </Link>
                                 ))}
                             </div>
                         ) : (

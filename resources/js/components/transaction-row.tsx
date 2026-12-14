@@ -7,7 +7,17 @@ const INFLOW = ['income', 'opening_balance', 'loan_repayment', 'borrowing'];
 const OUTFLOW = ['expense', 'loan_disbursement', 'borrowing_repayment'];
 
 function direction(t: TransactionItem): 1 | -1 | 0 {
-    let d: 1 | -1 | 0 = INFLOW.includes(t.type) ? 1 : OUTFLOW.includes(t.type) ? -1 : 0;
+    let d: 1 | -1 | 0 =
+        t.type === 'adjustment'
+            ? t.to_account
+                ? 1
+                : -1
+            : INFLOW.includes(t.type)
+              ? 1
+              : OUTFLOW.includes(t.type)
+                ? -1
+                : 0;
+
     if (t.is_reversal) d = (d * -1) as 1 | -1 | 0;
     return d;
 }

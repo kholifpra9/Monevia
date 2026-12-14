@@ -16,6 +16,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('accounts', AccountController::class)->only(['index', 'store']);
+    Route::get('accounts/{account}', [AccountController::class, 'show'])->whereUuid('account')->name('accounts.show');
+    Route::post('accounts/{account}/adjustments', [AccountController::class, 'adjust'])->whereUuid('account')->name('accounts.adjustments.store');
 
     Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store']);
 

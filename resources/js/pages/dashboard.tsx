@@ -180,6 +180,8 @@ export default function Dashboard({
                         />
                     </div>
                 </section>
+                
+                {period.adjustment !== 0 && <Stat label="Penyesuaian" value={formatRupiah(period.adjustment)} />}
 
                 <section className="space-y-3">
                     <div className="flex items-center justify-between">

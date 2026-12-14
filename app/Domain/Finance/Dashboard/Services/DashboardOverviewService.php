@@ -52,7 +52,7 @@ class DashboardOverviewService
             ->filter(fn (Account $a) => $a->account_type === AccountType::Cash)
             ->sum(fn (Account $a) => $balanceMap[$a->id]);
 
-        ['income' => $income, 'expense' => $expense] = $this->periodTotals($user, $from, $to);
+        ['income' => $income, 'expense' => $expense, 'adjustment' => $adjustment] = $this->periodTotals($user, $from, $to);
 
         return [
             'liquid_balance' => $liquid,
@@ -67,6 +67,7 @@ class DashboardOverviewService
                 'income' => $income,
                 'expense' => $expense,
                 'net' => $income - $expense,
+                'adjustment' => $adjustment,
             ],
             'receivables' => $receivables,
             'payables' => $payables,
@@ -75,11 +76,10 @@ class DashboardOverviewService
     }
 
     /**
-     * Pemasukan dan pengeluaran dihitung dari jurnal pada ledger account kelas income/expense.
-     * Transfer, saldo awal, dan (nanti) pinjaman tidak ikut karena tidak menyentuh kelas tersebut.
-     * Transaksi yang direversal ikut nol karena jurnal pembaliknya meniadakan jurnal aslinya.
+     * Ledger sistem (penyesuaian saldo) tidak dihitung sebagai pemasukan/pengeluaran,
+     * melainkan dilaporkan terpisah sebagai 'adjustment' (selisih lebih dikurangi selisih kurang).
      *
-     * @return array{income: int, expense: int}
+     * @return array{income: int, expense: int, adjustment: int}
      */
     private function periodTotals(User $user, CarbonInterface $from, CarbonInterface $to): array
     {
@@ -89,17 +89,28 @@ class DashboardOverviewService
             ->where('transactions.user_id', $user->id)
             ->whereBetween('transactions.transaction_date', [$from->toDateString(), $to->toDateString()])
             ->whereIn('ledger_accounts.account_class', ['income', 'expense'])
-            ->groupBy('ledger_accounts.account_class')
-            ->selectRaw('ledger_accounts.account_class AS class, SUM(journal_entries.debit_amount) AS debit, SUM(journal_entries.credit_amount) AS credit')
-            ->get()
-            ->keyBy('class');
+            ->groupBy('ledger_accounts.account_class', 'ledger_accounts.is_system')
+            ->selectRaw('ledger_accounts.account_class AS class, ledger_accounts.is_system AS is_system, SUM(journal_entries.debit_amount) AS debit, SUM(journal_entries.credit_amount) AS credit')
+            ->get();
 
-        $income = $rows->get('income');
-        $expense = $rows->get('expense');
+        $income = 0;
+        $expense = 0;
+        $adjustment = 0;
 
-        return [
-            'income' => $income ? (int) $income->credit - (int) $income->debit : 0,
-            'expense' => $expense ? (int) $expense->debit - (int) $expense->credit : 0,
-        ];
+        foreach ($rows as $row) {
+            $debit = (int) $row->debit;
+            $credit = (int) $row->credit;
+            $isSystem = in_array($row->is_system, [true, 1, '1', 't', 'true'], true);
+
+            if ($row->class === 'income') {
+                $net = $credit - $debit;
+                $isSystem ? $adjustment += $net : $income += $net;
+            } else {
+                $net = $debit - $credit;
+                $isSystem ? $adjustment -= $net : $expense += $net;
+            }
+        }
+
+        return ['income' => $income, 'expense' => $expense, 'adjustment' => $adjustment];
     }
 }

@@ -86,6 +86,7 @@ export interface DashboardOverview {
         income: number;
         expense: number;
         net: number;
+        adjustment: number;
     };
     protected_funds: number;
     available_balance: number;
@@ -212,3 +213,11 @@ export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
     overdue: 'Jatuh tempo',
     cancelled: 'Dibatalkan',
 };
+
+export interface AccountDetail extends AccountSummary {
+    status: 'active' | 'archived';
+    protected: number;
+    available: number;
+    total_income: number;
+    total_expense: number;
+}
