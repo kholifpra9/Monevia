@@ -93,6 +93,13 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
+      - name: Debug SSH fingerprint
+        env:
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+        run: |
+          echo "Configured fingerprint:"
+          echo "$VPS_HOST_FINGERPRINT"
+          
       - name: Deploy Monevia
         uses: appleboy/ssh-action@v1.2.5
         with:
