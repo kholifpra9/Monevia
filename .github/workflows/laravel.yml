@@ -108,10 +108,9 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/monevia_deploy
           chmod 600 ~/.ssh/monevia_deploy
 
-          # Siapkan SSH Agent
           eval "$(ssh-agent -s)"
 
-          # Siapkan mekanisme passphrase non-interaktif
+          # Handle encrypted private key
           cat > ~/.ssh/askpass <<'EOF'
           #!/bin/sh
           printf '%s\n' "$SSH_PASSPHRASE"
@@ -125,14 +124,14 @@ jobs:
 
           ssh-add ~/.ssh/monevia_deploy </dev/null
 
-          echo "=== SSH AGENT IDENTITIES ==="
+          echo "=== LOADED SSH IDENTITIES ==="
           ssh-add -l
 
-          # Verifikasi fingerprint VPS
+          # Verify VPS fingerprint
           SCAN=$(ssh-keyscan -T 10 -p 22 -t ed25519 "$VPS_HOST" 2>/dev/null)
 
           if [ -z "$SCAN" ]; then
-            echo "ERROR: Tidak berhasil mengambil host key VPS"
+            echo "ERROR: Cannot retrieve VPS host key"
             exit 1
           fi
 
@@ -151,10 +150,8 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
-          ssh -vv \
+          ssh -i ~/.ssh/monevia_deploy \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
             "/var/www/scripts/deploy-monevia.sh"
-
-
