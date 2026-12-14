@@ -92,15 +92,18 @@ jobs:
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-    steps:    
-      - name: Configure SSH
+    steps:
+      - name: Deploy Monevia
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
           SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
           VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
         run: |
           set -e
+
+          echo "=== [1/4] Preparing SSH ==="
 
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -108,9 +111,10 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/monevia_deploy
           chmod 600 ~/.ssh/monevia_deploy
 
+          echo "=== [2/4] Loading private key ==="
+
           eval "$(ssh-agent -s)"
 
-          # Handle encrypted private key
           cat > ~/.ssh/askpass <<'EOF'
           #!/bin/sh
           printf '%s\n' "$SSH_PASSPHRASE"
@@ -124,10 +128,11 @@ jobs:
 
           ssh-add ~/.ssh/monevia_deploy </dev/null
 
-          echo "=== LOADED SSH IDENTITIES ==="
+          echo "=== Loaded identities ==="
           ssh-add -l
 
-          # Verify VPS fingerprint
+          echo "=== [3/4] Verifying VPS fingerprint ==="
+
           SCAN=$(ssh-keyscan -T 10 -p 22 -t ed25519 "$VPS_HOST" 2>/dev/null)
 
           if [ -z "$SCAN" ]; then
@@ -145,13 +150,12 @@ jobs:
           printf '%s\n' "$SCAN" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Deploy Monevia
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: |
+          echo "=== [4/4] Deploying Monevia ==="
+
           ssh -i ~/.ssh/monevia_deploy \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
             "/var/www/scripts/deploy-monevia.sh"
+
+          echo "=== Monevia deployment finished ==="
