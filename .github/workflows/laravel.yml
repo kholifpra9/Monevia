@@ -97,7 +97,8 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
           SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -105,11 +106,20 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/monevia_deploy
           chmod 600 ~/.ssh/monevia_deploy
 
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/monevia_deploy <<< "$SSH_PASSPHRASE"
+
+          SCAN=$(ssh-keyscan -T 10 -p 22 -t ed25519 "$VPS_HOST" 2>/dev/null)
+
+          ACTUAL=$(printf '%s\n' "$SCAN" | ssh-keygen -lf - | awk '{print $2}')
+
+          if [ "$ACTUAL" != "$VPS_HOST_FINGERPRINT" ]; then
+            echo "ERROR: VPS fingerprint mismatch!"
+            exit 1
+          fi
+
+          printf '%s\n' "$SCAN" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy Monevia
         env:
@@ -119,3 +129,4 @@ jobs:
           ssh -o StrictHostKeyChecking=yes \
               "$VPS_USER@$VPS_HOST" \
               "/var/www/scripts/deploy-monevia.sh"
+
