@@ -59,4 +59,34 @@ class CalculateAccountBalanceService
             return [$account->id => $balance];
         })->all();
     }
+
+    /**
+     * @param  list<string>  $ledgerAccountIds
+     * @return array<string, int>  ledger account id => saldo
+     */
+    public function forLedgerAccountIds(array $ledgerAccountIds): array
+    {
+        if ($ledgerAccountIds === []) {
+            return [];
+        }
+
+        $totals = JournalEntry::query()
+            ->whereIn('ledger_account_id', $ledgerAccountIds)
+            ->groupBy('ledger_account_id')
+            ->selectRaw('ledger_account_id, SUM(debit_amount) AS debit, SUM(credit_amount) AS credit')
+            ->get()
+            ->keyBy('ledger_account_id');
+
+        return LedgerAccount::query()
+            ->whereIn('id', $ledgerAccountIds)
+            ->get(['id', 'normal_balance'])
+            ->mapWithKeys(function (LedgerAccount $ledger) use ($totals) {
+                $row = $totals->get($ledger->id);
+                $debit = (int) ($row->debit ?? 0);
+                $credit = (int) ($row->credit ?? 0);
+
+                return [$ledger->id => $ledger->normal_balance === NormalBalance::Debit ? $debit - $credit : $credit - $debit];
+            })
+            ->all();
+    }
 }

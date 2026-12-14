@@ -89,6 +89,9 @@ export interface DashboardOverview {
     };
     protected_funds: number;
     available_balance: number;
+    receivables: number;
+    payables: number;
+    net_financial_position: number;
 }
 
 export type CycleType = 'calendar_monthly' | 'payday' | 'custom';
@@ -181,4 +184,31 @@ export const FUND_ENTRY_LABELS: Record<FundEntryKind, string> = {
     usage: 'Dipakai',
     transfer: 'Dipindahkan',
     reversal: 'Pembatalan',
+};
+
+export type LoanDirection = 'lending' | 'borrowing';
+
+export type LoanStatus = 'outstanding' | 'partially_paid' | 'fully_paid' | 'overdue' | 'cancelled';
+
+export interface LoanItem {
+    id: string;
+    direction: LoanDirection;
+    contact_name: string;
+    original_amount: number;
+    repaid: number;
+    outstanding: number;
+    progress: number;
+    loan_date: string;
+    due_date: string | null;
+    notes: string | null;
+    status: LoanStatus;
+    is_closed: boolean;
+}
+
+export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
+    outstanding: 'Belum dibayar',
+    partially_paid: 'Dicicil',
+    fully_paid: 'Lunas',
+    overdue: 'Jatuh tempo',
+    cancelled: 'Dibatalkan',
 };

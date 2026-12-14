@@ -203,6 +203,34 @@ export default function Dashboard({
                     </div>
                 </section>
 
+                <section className="space-y-3">
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-semibold">
+                            Utang Piutang
+                        </h2>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <Stat 
+                            label="Utang"
+                            value={formatRupiah(overview.receivables)}
+                            tone='positive'
+                        />
+
+                        <Stat 
+                            label="Piutang"
+                            value={formatRupiah(overview.payables)}
+                            tone='positive'
+                        />
+
+                        <Stat 
+                            label="Posisi Bersih"
+                            value={formatRupiah(overview.net_financial_position)}
+                            tone='positive'
+                        />
+                    </div>
+                </section>
+
                 {budget_overview && (
                     <section className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
