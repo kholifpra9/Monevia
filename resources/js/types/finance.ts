@@ -287,3 +287,105 @@ export const RANGE_LABELS: Record<Exclude<TransactionRange, 'custom'>, string> =
     period: 'Periode Ini',
     previous_period: 'Periode Lalu',
 };
+
+export type ReportRangeKey = 'period' | 'previous_period' | 'month' | 'last_month' | 'custom';
+
+export interface ReportRangeInfo {
+    key: ReportRangeKey;
+    start: string;
+    end: string;
+    aligned: boolean;
+}
+
+export interface PositionSnapshot {
+    liquid: number;
+    receivables: number;
+    payables: number;
+    net_position: number;
+    protected: number;
+    available: number;
+}
+
+export interface ReportOverview {
+    income: number;
+    expense: number;
+    net_cash_flow: number;
+    adjustment: number;
+    position: PositionSnapshot;
+}
+
+export interface Reconciliation {
+    opening: number;
+    lines: { key: string; label: string; amount: number }[];
+    closing: number;
+    reconciled: boolean;
+}
+
+export interface CategoryBreakdownItem {
+    category_id: string;
+    name: string;
+    amount: number;
+    share: number;
+}
+
+export interface CategoryBreakdown {
+    total: number;
+    items: CategoryBreakdownItem[];
+}
+
+export interface AccountReportItem {
+    id: string;
+    name: string;
+    account_type: AccountType;
+    status: 'active' | 'archived';
+    opening: number;
+    inflow: number;
+    outflow: number;
+    closing: number;
+}
+
+export interface TrendPoint {
+    start: string;
+    end: string;
+    income: number;
+    expense: number;
+    net: number;
+}
+
+export interface ReportSavingsFund {
+    id: string;
+    name: string;
+    target_amount: number;
+    monthly_target: number;
+    balance: number;
+    target_progress: number;
+    contributed: number;
+    used: number;
+    released: number;
+}
+
+export interface ReportLoans {
+    receivables: number;
+    payables: number;
+    overdue_count: number;
+    activity: { given: number; received: number; borrowed: number; paid: number };
+    loans: LoanItem[];
+}
+
+export interface ReportData {
+    range: ReportRangeInfo;
+    overview: ReportOverview;
+    reconciliation: Reconciliation;
+    categories: { income: CategoryBreakdown; expense: CategoryBreakdown };
+    accounts: {
+        items: AccountReportItem[];
+        totals: { opening: number; inflow: number; outflow: number; closing: number };
+    };
+    trend: TrendPoint[];
+    budget: BudgetProgress | null;
+    loans: ReportLoans;
+    savings: {
+        funds: ReportSavingsFund[];
+        totals: { balance: number; contributed: number; used: number; released: number };
+    };
+}

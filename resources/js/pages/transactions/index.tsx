@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,6 +35,9 @@ function subtitle(t: TransactionItem): string {
 }
 
 export default function TransactionsIndex({ transactions, filters, resolved_range, options }: Props) {
+    const { url } = usePage();
+    const query = url.includes('?') ? url.slice(url.indexOf('?')) : '';
+
     return (
         <>
             <Head title="Transaksi" />
@@ -47,6 +50,10 @@ export default function TransactionsIndex({ transactions, filters, resolved_rang
                         <Link href="/transactions/create">Catat Transaksi</Link>
                     </Button>
                 </div>
+
+                <a href={`/export/transactions${query}`} className="text-sm text-primary hover:underline">
+                    Ekspor CSV
+                </a>
 
                 {transactions.data.length === 0 && (
                     <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>

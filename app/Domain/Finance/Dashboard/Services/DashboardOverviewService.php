@@ -4,6 +4,7 @@ namespace App\Domain\Finance\Dashboard\Services;
 
 use App\Domain\Finance\Ledger\Services\CalculateAccountBalanceService;
 use App\Domain\Finance\Loans\Services\LoanSummaryService;
+use App\Domain\Finance\Reports\Services\CashFlowService;
 use App\Domain\Finance\Savings\Services\ProtectedFundService;
 use App\Enums\AccountType;
 use App\Models\Account;
@@ -17,6 +18,7 @@ class DashboardOverviewService
         private readonly CalculateAccountBalanceService $balances,
         private readonly ProtectedFundService $protectedFunds,
         private readonly LoanSummaryService $loans,
+        private readonly CashFlowService $cashFlow,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ class DashboardOverviewService
             ->filter(fn (Account $a) => $a->account_type === AccountType::Cash)
             ->sum(fn (Account $a) => $balanceMap[$a->id]);
 
-        ['income' => $income, 'expense' => $expense, 'adjustment' => $adjustment] = $this->periodTotals($user, $from, $to);
+        ['income' => $income, 'expense' => $expense, 'adjustment' => $adjustment] = $this->cashFlow->totals($user, $from, $to);
 
         return [
             'liquid_balance' => $liquid,

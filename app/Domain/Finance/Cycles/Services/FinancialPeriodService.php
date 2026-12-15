@@ -78,4 +78,19 @@ class FinancialPeriodService
     {
         return CarbonImmutable::parse($date instanceof CarbonInterface ? $date->toDateString() : $date);
     }
+
+    /** N periode terakhir, dari yang terlama ke yang terbaru (periode berjalan di ujung). @return list<PeriodRange> */
+    public function recentRanges(User $user, int $count): array
+    {
+        $rules = $this->rulesFor($user);
+        $range = $this->cycles->periodFor(CarbonImmutable::today(), $rules);
+        $ranges = [$range];
+
+        for ($i = 1; $i < $count; $i++) {
+            $range = $this->cycles->previous($range, $rules);
+            $ranges[] = $range;
+        }
+
+        return array_reverse($ranges);
+    }
 }
