@@ -121,8 +121,6 @@ it('lists only the user\'s own transactions', function () {
     $other = User::factory()->create();
     makeAccount($other, 'Foreign', AccountType::Bank, 1_000_000);
 
-    $this->withoutExceptionHandling();
-
     $this->actingAs($this->user)
         ->get('/transactions')
         ->assertInertia(fn (Assert $page) => $page

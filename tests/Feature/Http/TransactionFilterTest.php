@@ -14,6 +14,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $this->withoutExceptionHandling(); 
+    
     $this->travelTo(CarbonImmutable::parse('2026-12-11 10:00:00'));   // Jumat
 
     $this->user = User::factory()->create();
