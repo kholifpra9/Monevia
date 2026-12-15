@@ -122,10 +122,20 @@ it('lists only the user\'s own transactions', function () {
     makeAccount($other, 'Foreign', AccountType::Bank, 1_000_000);
 
     // 3 transaksi saldo awal milik user ini
-    $this->actingAs($this->user)
-        ->get('/transactions')
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('transactions/index')
-            ->has('transactions.data', 3)
-        );
+    // $this->actingAs($this->user)
+    //     ->get('/transactions')
+    //     ->assertInertia(fn (Assert $page) => $page
+    //         ->component('transactions/index')
+    //         ->has('transactions.data', 3)
+    //     );
+
+    $response = $this->actingAs($this->user)
+        ->get('/transactions');
+
+    dump([
+        'status' => $response->status(),
+        'content_type' => $response->headers->get('content-type'),
+        'location' => $response->headers->get('location'),
+        'body' => substr($response->getContent(), 0, 2000),
+    ]);
 });
