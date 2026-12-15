@@ -47,7 +47,9 @@ it('shows the balance, totals and history of the account', function () {
 });
 
 it('records an adjustment and lists it in the history', function () {
-    $this->actingAs($this->user)->post("/accounts/{$this->bca->id}/adjustments", [
+    $this->travelTo(now()->addMinute());
+
+    $this->actingAs($this->user)->post("/accounts/{$this->bca->id}/adjustments", [    
         'current_balance' => 5_000_000,
         'actual_balance' => 4_900_000,
         'reason' => 'Lupa catat jajan',

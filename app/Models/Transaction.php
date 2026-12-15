@@ -19,7 +19,7 @@ class Transaction extends Model
         'user_id', 'transaction_type', 'amount', 'category_id',
         'from_account_id', 'to_account_id', 'loan_id', 'financial_period_id',
         'counterparty_name', 'transaction_date', 'description',
-        'status', 'posted_at', 'reversal_of_id',
+        'status', 'posted_at', 'reversal_of_id', 'replaces_transaction_id',
     ];
 
     protected function casts(): array

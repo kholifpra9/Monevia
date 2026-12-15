@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { formatRupiah } from '@/lib/format';
 import { TRANSACTION_TYPE_LABELS, type TransactionItem } from '@/types/finance';
+import { Link } from '@inertiajs/react';
 
 // Hanya untuk tampilan (tanda +/-). Angka tetap dari backend.
 const INFLOW = ['income', 'opening_balance', 'loan_repayment', 'borrowing'];
@@ -34,25 +35,27 @@ export function TransactionRow({ transaction: t }: { transaction: TransactionIte
     const color = dir === 1 ? 'text-green-600' : dir === -1 ? 'text-red-600' : 'text-foreground';
 
     return (
-        <Card>
-            <CardContent className="flex items-center justify-between gap-4 py-3">
-                <div className="min-w-0">
-                    <p className={`font-medium ${t.status === 'reversed' ? 'line-through' : ''}`}>
-                        {t.is_reversal ? 'Pembatalan · ' : ''}
-                        {TRANSACTION_TYPE_LABELS[t.type]}
+        <Link href={`/transactions/${t.id}`} className="block">
+            <Card className="transition-colors hover:bg-muted/40">
+                <CardContent className="flex items-center justify-between gap-4 py-3">
+                    <div className="min-w-0">
+                        <p className={`font-medium ${t.status === 'reversed' ? 'line-through' : ''}`}>
+                            {t.is_reversal ? 'Pembatalan · ' : ''}
+                            {TRANSACTION_TYPE_LABELS[t.type]}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{subtitle(t)}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                            {t.transaction_date}
+                            {t.counterparty_name ? ` · ${t.counterparty_name}` : ''}
+                            {t.description ? ` · ${t.description}` : ''}
+                        </p>
+                    </div>
+                    <p className={`shrink-0 font-semibold tabular-nums ${color}`}>
+                        {sign}
+                        {formatRupiah(t.amount)}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">{subtitle(t)}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                        {t.transaction_date}
-                        {t.counterparty_name ? ` · ${t.counterparty_name}` : ''}
-                        {t.description ? ` · ${t.description}` : ''}
-                    </p>
-                </div>
-                <p className={`shrink-0 font-semibold tabular-nums ${color}`}>
-                    {sign}
-                    {formatRupiah(t.amount)}
-                </p>
-            </CardContent>
-        </Card>
+                </CardContent>
+            </Card>
+        </Link>
     );
 }

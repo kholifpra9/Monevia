@@ -221,3 +221,42 @@ export interface AccountDetail extends AccountSummary {
     total_income: number;
     total_expense: number;
 }
+
+export interface JournalLineItem {
+    ledger_account: string;
+    debit: number;
+    credit: number;
+}
+
+export interface ProtectedUsageItem {
+    fund: string;
+    account: string;
+    entry_type: 'allocation' | 'release';
+    amount: number;
+}
+
+export interface TransactionDetail extends TransactionItem {
+    loan_id: string | null;
+    period: { start: string; end: string } | null;
+    posted_at: string | null;
+    reversal_of_id: string | null;
+    reversed_by_id: string | null;
+    replaces_id: string | null;
+    replaced_by_id: string | null;
+    can_edit: boolean;
+    can_cancel: boolean;
+}
+
+export interface EditableTransaction {
+    id: string;
+    type: 'income' | 'expense' | 'transfer';
+    amount: string;
+    transaction_date: string;
+    from_account_id: string;
+    to_account_id: string;
+    category_id: string;
+    counterparty_name: string;
+    description: string;
+    protected_fund_id: string;
+    protected_amount: string;
+}

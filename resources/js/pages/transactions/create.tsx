@@ -8,16 +8,18 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatRupiah } from '@/lib/format';
-import type { AccountOption, CategoryOption, FundOption } from '@/types/finance';
+import type { AccountOption, CategoryOption, EditableTransaction, FundOption } from '@/types/finance';
 import { ProtectedFundPicker } from '@/components/protected-fund-picker';
 
 type FormType = 'income' | 'expense' | 'transfer';
 
 interface Props {
     accounts: AccountOption[];
-    categories: { income: CategoryOption[]; expense: CategoryOption[] };
     funds: FundOption[];
+    categories: { income: CategoryOption[]; expense: CategoryOption[] };
+    transaction?: EditableTransaction;
 }
+
 
 // Tanggal lokal perangkat dalam format YYYY-MM-DD
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -26,18 +28,20 @@ function FieldError({ message }: { message?: string }) {
     return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
 
-export default function CreateTransaction({ accounts, categories, funds }: Props) {
-    const { data, setData, post, processing, errors, clearErrors } = useForm({
-        type: 'expense' as FormType,
-        amount: '',
-        transaction_date: today(),
-        from_account_id: '',
-        to_account_id: '',
-        category_id: '',
-        protected_fund_id: '',
-        protected_amount: '',
-        counterparty_name: '',
-        description: '',
+export default function CreateTransaction({ accounts, funds, categories, transaction }: Props) {
+    const editing = Boolean(transaction);
+    
+    const { data, setData, post, put, processing, errors, clearErrors } = useForm({
+        type: (transaction?.type ?? 'expense') as FormType,
+        amount: transaction?.amount ?? '',
+        transaction_date: transaction?.transaction_date ?? today(),
+        from_account_id: transaction?.from_account_id ?? '',
+        to_account_id: transaction?.to_account_id ?? '',
+        category_id: transaction?.category_id ?? '',
+        counterparty_name: transaction?.counterparty_name ?? '',
+        description: transaction?.description ?? '',
+        protected_fund_id: transaction?.protected_fund_id ?? '',
+        protected_amount: transaction?.protected_amount ?? '',
     });
 
     const formError = (errors as Record<string, string>).form;
@@ -49,7 +53,12 @@ export default function CreateTransaction({ accounts, categories, funds }: Props
 
     function submit(e: FormEvent) {
         e.preventDefault();
-        post('/transactions', { preserveScroll: true });
+
+        if (transaction) {
+            put(`/transactions/${transaction.id}`, { preserveScroll: true });
+        } else {
+            post('/transactions', { preserveScroll: true });
+        }
     }
 
     function accountLabel(a: AccountOption) {
@@ -71,9 +80,9 @@ export default function CreateTransaction({ accounts, categories, funds }: Props
                     }}
                 >
                     <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="income">Pemasukan</TabsTrigger>
-                        <TabsTrigger value="expense">Pengeluaran</TabsTrigger>
-                        <TabsTrigger value="transfer">Transfer</TabsTrigger>
+                        <TabsTrigger value="income" disabled={editing && data.type !== 'income'}>Pemasukan</TabsTrigger>
+                        <TabsTrigger value="expense" disabled={editing && data.type !== 'expense'}>Pengeluaran</TabsTrigger>
+                        <TabsTrigger value="transfer" disabled={editing && data.type !== 'transfer'}>Transfer</TabsTrigger>
                     </TabsList>
                 </Tabs>
 
@@ -204,10 +213,14 @@ export default function CreateTransaction({ accounts, categories, funds }: Props
                                     onChange={(e) => setData('description', e.target.value)}
                                 />
                             </div>
-
-                            <Button type="submit" disabled={processing}>
-                                Simpan
-                            </Button>
+                            
+                            {editing && (
+                                <p className="text-xs text-muted-foreground">
+                                    Perubahan disimpan sebagai pembatalan transaksi lama dan transaksi baru, jadi riwayat tetap tercatat.
+                                </p>
+                            )}
+                            
+                            <Button type="submit" disabled={processing}>{editing ? 'Simpan Perubahan' : 'Simpan'}</Button>
                         </form>
                     </CardContent>
                 </Card>

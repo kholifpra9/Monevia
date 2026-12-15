@@ -20,6 +20,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('accounts/{account}/adjustments', [AccountController::class, 'adjust'])->whereUuid('account')->name('accounts.adjustments.store');
 
     Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store']);
+    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->whereUuid('transaction')->name('transactions.show');
+    Route::get('transactions/{transaction}/edit', [TransactionController::class, 'edit'])->whereUuid('transaction')->name('transactions.edit');
+    Route::put('transactions/{transaction}', [TransactionController::class, 'update'])->whereUuid('transaction')->name('transactions.update');
+    Route::post('transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])->whereUuid('transaction')->name('transactions.cancel');
 
     Route::post('budgets/categories', [BudgetController::class, 'storeCategory'])->name('budgets.categories.store');
     Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
