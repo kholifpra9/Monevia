@@ -3,14 +3,19 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
+    TransactionFilterOptions,
+    TransactionFilterValues,
     type Paginated,
     type TransactionItem,
 } from '@/types/finance';
 import { TransactionRow } from '@/components/transaction-row';
+import { TransactionFilters } from '@/components/transaction-filters';
 
 interface Props {
     transactions: Paginated<TransactionItem>;
-    filters: { type: string | null };
+    filters: TransactionFilterValues;
+    resolved_range: { start: string; end: string } | null;
+    options: TransactionFilterOptions;
 }
 
 // Hanya untuk tampilan (tanda +/-). Angka tetap dari backend.
@@ -29,32 +34,14 @@ function subtitle(t: TransactionItem): string {
     return [t.category, account].filter(Boolean).join(' · ');
 }
 
-export default function TransactionsIndex({ transactions, filters }: Props) {
-    function changeFilter(value: string) {
-        router.get(
-            '/transactions',
-            value === 'all' ? {} : { type: value },
-            { preserveState: true, replace: true },
-        );
-    }
-
+export default function TransactionsIndex({ transactions, filters, resolved_range, options }: Props) {
     return (
         <>
             <Head title="Transaksi" />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
                 <div className="flex items-center justify-between gap-3">
-                    <Select value={filters.type ?? 'all'} onValueChange={changeFilter}>
-                        <SelectTrigger className="w-44">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua</SelectItem>
-                            <SelectItem value="income">Pemasukan</SelectItem>
-                            <SelectItem value="expense">Pengeluaran</SelectItem>
-                            <SelectItem value="transfer">Transfer</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <TransactionFilters filters={filters} options={options} resolvedRange={resolved_range} />
 
                     <Button asChild>
                         <Link href="/transactions/create">Catat Transaksi</Link>
@@ -70,6 +57,8 @@ export default function TransactionsIndex({ transactions, filters }: Props) {
                         <TransactionRow key={t.id} transaction={t} />
                     ))}
                 </div>
+
+                <p className="text-xs text-muted-foreground">{transactions.total} transaksi</p>
 
                 {transactions.last_page > 1 && (
                     <div className="flex items-center justify-between">

@@ -260,3 +260,30 @@ export interface EditableTransaction {
     protected_fund_id: string;
     protected_amount: string;
 }
+
+export type TransactionRange = 'all' | 'today' | 'week' | 'period' | 'previous_period' | 'custom';
+
+export interface TransactionFilterValues {
+    range: TransactionRange;
+    from: string;
+    to: string;
+    type: string;
+    account_id: string;
+    category_id: string;
+    min_amount: string;
+    max_amount: string;
+    q: string;
+}
+
+export interface TransactionFilterOptions {
+    accounts: { id: string; name: string }[];
+    categories: { id: string; name: string; type: 'income' | 'expense' }[];
+}
+
+export const RANGE_LABELS: Record<Exclude<TransactionRange, 'custom'>, string> = {
+    all: 'Semua',
+    today: 'Hari Ini',
+    week: 'Minggu Ini',
+    period: 'Periode Ini',
+    previous_period: 'Periode Lalu',
+};

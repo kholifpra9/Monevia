@@ -14,8 +14,10 @@ use App\Domain\Finance\Transactions\Actions\TransferMoneyAction;
 use App\Domain\Finance\Transactions\Exceptions\InsufficientBalanceException;
 use App\Domain\Finance\Transactions\Exceptions\InvalidTransactionException;
 use App\Domain\Finance\Transactions\Services\TransactionEligibilityService;
+use App\Domain\Finance\Transactions\Services\TransactionFilterService;
 use App\Enums\TransactionType;
 use App\Http\Requests\StoreTransactionRequest;
+use App\Http\Requests\TransactionFilterRequest;
 use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\SavingsFundEntry;
 use App\Models\Transaction;
@@ -31,16 +33,18 @@ use Throwable;
 
 class TransactionController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(TransactionFilterRequest $request, TransactionFilterService $filterService): Response
     {
-        $filters = $request->validate([
-            'type' => ['nullable', Rule::enum(TransactionType::class)],
-        ]);
+        $user = $request->user();
+        $filters = $filterService->fromInput($user, $request->validated());
 
-        $transactions = $request->user()
-            ->transactions()
-            ->with(['category:id,name', 'fromAccount:id,name', 'toAccount:id,name'])
-            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('transaction_type', $type))
+        $transactions = $filterService
+            ->apply(
+                Transaction::query()
+                    ->where('user_id', $user->id)
+                    ->with(['category:id,name', 'fromAccount:id,name', 'toAccount:id,name']),
+                $filters,
+            )
             ->orderByDesc('transaction_date')
             ->orderByDesc('created_at')
             ->paginate(20)
@@ -49,7 +53,17 @@ class TransactionController extends Controller
 
         return Inertia::render('transactions/index', [
             'transactions' => $transactions,
-            'filters' => ['type' => $filters['type'] ?? null],
+            'filters' => $filters->toProps(),
+            'resolved_range' => $filters->resolvedRange(),
+            'options' => [
+                'accounts' => $user->accounts()->orderBy('display_order')->get(['id', 'name']),
+                'categories' => $user->categories()
+                    ->orderBy('category_type')
+                    ->orderBy('display_order')
+                    ->get(['id', 'name', 'category_type'])
+                    ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'type' => $c->category_type->value])
+                    ->values(),
+            ],
         ]);
     }
 
