@@ -136,6 +136,6 @@ it('lists only the user\'s own transactions', function () {
         'status' => $response->status(),
         'content_type' => $response->headers->get('content-type'),
         'location' => $response->headers->get('location'),
-        'body' => substr($response->getContent(), 0, 2000),
+        'body_end' => substr($response->getContent(), -8000),
     ]);
 });
