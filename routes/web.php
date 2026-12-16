@@ -9,6 +9,9 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\TransactionController;
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -50,5 +53,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('settings/financial-cycle', [FinancialCycleController::class, 'update'])->name('financial-cycle.update');
     
 });
+
+
+if (app()->environment('e2e')) {
+    Route::get('_e2e/login', function () {
+        $user = User::factory()->create();
+        event(new Registered($user)); 
+        Auth::login($user);
+
+        return redirect('/dashboard');
+    });
+}
 
 require __DIR__.'/settings.php';

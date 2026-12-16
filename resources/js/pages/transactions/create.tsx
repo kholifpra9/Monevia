@@ -107,12 +107,12 @@ export default function CreateTransaction({ accounts, funds, categories, transac
 
                             {(isExpense || isTransfer) && (
                                 <div className="grid gap-2">
-                                    <Label>Dari Rekening</Label>
+                                    <Label htmlFor="from-account">Dari Rekening</Label>
                                     <Select
                                         value={data.from_account_id}                                        
                                         onValueChange={(v) => setData((prev) => ({ ...prev, from_account_id: v, protected_fund_id: '', protected_amount: '' }))}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger id="from-account">
                                             <SelectValue placeholder="Pilih rekening" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -163,9 +163,9 @@ export default function CreateTransaction({ accounts, funds, categories, transac
 
                             {!isTransfer && (
                                 <div className="grid gap-2">
-                                    <Label>Kategori</Label>
+                                    <Label htmlFor="category">Kategori</Label>
                                     <Select value={data.category_id} onValueChange={(v) => setData('category_id', v)}>
-                                        <SelectTrigger>
+                                        <SelectTrigger id="category">
                                             <SelectValue placeholder="Pilih kategori" />
                                         </SelectTrigger>
                                         <SelectContent>

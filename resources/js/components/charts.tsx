@@ -1,24 +1,13 @@
+import { ChartItem } from '@/lib/chart-data';
 import { formatRupiah, formatShortDate } from '@/lib/format';
 import type { TrendPoint } from '@/types/finance';
+
+export { topWithOthers } from '@/lib/chart-data';
+export type { ChartItem };
 
 const COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
 
 export const chartColor = (index: number): string => COLORS[index % COLORS.length];
-
-export interface ChartItem {
-    label: string;
-    value: number;
-}
-
-/** Gabungkan item terkecil menjadi "Lainnya" agar grafik tetap terbaca. */
-export function topWithOthers(items: ChartItem[], limit = 7): ChartItem[] {
-    if (items.length <= limit) return items;
-
-    const head = items.slice(0, limit);
-    const rest = items.slice(limit).reduce((sum, i) => sum + i.value, 0);
-
-    return [...head, { label: 'Lainnya', value: rest }];
-}
 
 export function DonutChart({ items, label }: { items: ChartItem[]; label: string }) {
     const total = items.reduce((sum, i) => sum + i.value, 0);
