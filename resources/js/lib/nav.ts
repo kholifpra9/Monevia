@@ -15,6 +15,7 @@ export const MORE_ITEMS: NavLink[] = [
     { title: 'Piutang & Utang', href: '/loans' },
     { title: 'Laporan', href: '/reports' },
     { title: 'Periode Keuangan', href: '/settings/financial-cycle' },
+    { title: 'Kelola Kategori', href: '/categories' },
     { title: 'Pengaturan Akun', href: '/settings/profile' },
 ];
 

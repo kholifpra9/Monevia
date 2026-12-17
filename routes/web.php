@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinancialCycleController;
@@ -23,6 +24,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('accounts', AccountController::class)->only(['index', 'store']);
     Route::get('accounts/{account}', [AccountController::class, 'show'])->whereUuid('account')->name('accounts.show');
     Route::post('accounts/{account}/adjustments', [AccountController::class, 'adjust'])->whereUuid('account')->name('accounts.adjustments.store');
+    Route::put('accounts/order', [AccountController::class, 'reorder'])->name('accounts.reorder');
+    Route::put('accounts/{account}', [AccountController::class, 'update'])->whereUuid('account')->name('accounts.update');
+    Route::post('accounts/{account}/primary', [AccountController::class, 'setPrimary'])->whereUuid('account')->name('accounts.primary');
+    Route::post('accounts/{account}/archive', [AccountController::class, 'archive'])->whereUuid('account')->name('accounts.archive');
+    Route::post('accounts/{account}/restore', [AccountController::class, 'restore'])->whereUuid('account')->name('accounts.restore');
+    Route::delete('accounts/{account}', [AccountController::class, 'destroy'])->whereUuid('account')->name('accounts.destroy');
 
     Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store']);
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->whereUuid('transaction')->name('transactions.show');
@@ -33,12 +40,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('budgets/categories', [BudgetController::class, 'storeCategory'])->name('budgets.categories.store');
     Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::put('budgets', [BudgetController::class, 'update'])->name('budgets.update');
+
+    Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('categories/order', [CategoryController::class, 'reorder'])->name('categories.reorder');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->whereUuid('category')->name('categories.update');
+    Route::post('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])->whereUuid('category')->name('categories.deactivate');
+    Route::post('categories/{category}/activate', [CategoryController::class, 'activate'])->whereUuid('category')->name('categories.activate');
     
     Route::get('savings', [SavingsController::class, 'index'])->name('savings.index');
     Route::post('savings', [SavingsController::class, 'store'])->name('savings.store');
     Route::get('savings/{fund}', [SavingsController::class, 'show'])->whereUuid('fund')->name('savings.show');
     Route::post('savings/{fund}/allocate', [SavingsController::class, 'allocate'])->whereUuid('fund')->name('savings.allocate');
     Route::post('savings/{fund}/release', [SavingsController::class, 'release'])->whereUuid('fund')->name('savings.release');
+    Route::put('savings/{fund}', [SavingsController::class, 'update'])->whereUuid('fund')->name('savings.update');
+    Route::post('savings/{fund}/archive', [SavingsController::class, 'archive'])->whereUuid('fund')->name('savings.archive');
+    Route::post('savings/{fund}/restore', [SavingsController::class, 'restore'])->whereUuid('fund')->name('savings.restore');
 
     Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
     Route::post('loans', [LoanController::class, 'store'])->name('loans.store');

@@ -220,6 +220,7 @@ export interface AccountDetail extends AccountSummary {
     available: number;
     total_income: number;
     total_expense: number;
+    notes: string | null;
 }
 
 export interface JournalLineItem {

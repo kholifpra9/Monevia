@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Domain\Finance\Cycles\Services\FinancialPeriodService;
 use App\Domain\Finance\Savings\Actions\AllocateProtectedFundAction;
+use App\Domain\Finance\Savings\Actions\ArchiveSavingsFundAction;
 use App\Domain\Finance\Savings\Actions\CreateSavingsFundAction;
 use App\Domain\Finance\Savings\Actions\ReleaseProtectedFundAction;
+use App\Domain\Finance\Savings\Actions\UpdateSavingsFundAction;
 use App\Domain\Finance\Savings\Exceptions\DuplicateSavingsFundException;
 use App\Domain\Finance\Savings\Exceptions\InsufficientFundException;
 use App\Domain\Finance\Savings\Exceptions\InvalidSavingsOperationException;
@@ -16,6 +18,7 @@ use App\Enums\SavingsEntryType;
 use App\Enums\TransactionType;
 use App\Http\Requests\FundMovementRequest;
 use App\Http\Requests\StoreSavingsFundRequest;
+use App\Http\Requests\UpdateSavingsFundRequest;
 use App\Models\SavingsFundEntry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +53,7 @@ class SavingsController extends Controller
                 'available' => $liquid - $protected,
             ],
             'accounts' => $accounts,
+            'archived_funds' => $user->savingsFunds()->where('status', 'archived')->orderBy('name')->get(['id', 'name'])->values()
         ]);
     }
 
@@ -108,6 +112,7 @@ class SavingsController extends Controller
                 ->map(fn ($a) => ['id' => $a['id'], 'name' => $a['name'], 'limit' => $heldByAccount[$a['id']]])
                 ->values(),
             'entries' => $entries,
+            'fund_status' => $fundModel->status->value,
         ]);
     }
 
@@ -185,5 +190,39 @@ class SavingsController extends Controller
             $e->entry_type === SavingsEntryType::Release => 'release',
             default => 'allocation',
         };
+    }
+
+    public function update(UpdateSavingsFundRequest $request, string $fund, UpdateSavingsFundAction $update): RedirectResponse
+    {
+        $model = $request->user()->savingsFunds()->findOrFail($fund);
+        $d = $request->validated();
+
+        try {
+            $update->execute($request->user(), $model, $d['name'], (int) ($d['target_amount'] ?? 0), (int) ($d['monthly_contribution_target'] ?? 0), $d['notes'] ?? null);
+        } catch (DuplicateSavingsFundException $e) {
+            throw ValidationException::withMessages(['name' => $e->getMessage()]);
+        }
+
+        return to_route('savings.show', $model->id);
+    }
+
+    public function archive(Request $request, string $fund, ArchiveSavingsFundAction $action): RedirectResponse
+    {
+        $model = $request->user()->savingsFunds()->findOrFail($fund);
+
+        try {
+            $action->archive($request->user(), $model);
+        } catch (InvalidSavingsOperationException $e) {
+            throw ValidationException::withMessages(['form' => $e->getMessage()]);
+        }
+
+        return to_route('savings.index');
+    }
+
+    public function restore(Request $request, string $fund, ArchiveSavingsFundAction $action): RedirectResponse
+    {
+        $action->restore($request->user(), $request->user()->savingsFunds()->findOrFail($fund));
+
+        return to_route('savings.show', $fund);
     }
 }

@@ -12,6 +12,7 @@ import {
     type Paginated,
     type SavingsFundSummary,
 } from '@/types/finance';
+import { FundSettingsCard } from '@/components/fund-settings-card';
 
 interface Props {
     fund: SavingsFundSummary;
@@ -19,9 +20,10 @@ interface Props {
     allocate_options: MovementOption[];
     release_options: MovementOption[];
     entries: Paginated<FundEntry>;
+    fund_status: 'active' | 'archived';
 }
 
-export default function SavingsShow({ fund, held_by_account, allocate_options, release_options, entries }: Props) {
+export default function SavingsShow({ fund, held_by_account, allocate_options, release_options, entries, fund_status }: Props) {
     return (
         <>
             <Head title={fund.name} />
@@ -67,10 +69,14 @@ export default function SavingsShow({ fund, held_by_account, allocate_options, r
                     </CardContent>
                 </Card>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <FundMovementForm fundId={fund.id} mode="allocate" options={allocate_options} />
-                    <FundMovementForm fundId={fund.id} mode="release" options={release_options} />
-                </div>
+                {fund_status !== 'archived' && (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <FundMovementForm fundId={fund.id} mode="allocate" options={allocate_options} />
+                        <FundMovementForm fundId={fund.id} mode="release" options={release_options} />
+                    </div>
+                )}
+
+                <FundSettingsCard fund={fund} status={fund_status} />
 
                 <section className="flex flex-col gap-2">
                     <h2 className="text-lg font-semibold">Riwayat</h2>

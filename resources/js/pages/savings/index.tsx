@@ -15,6 +15,7 @@ interface Props {
     funds: SavingsFundSummary[];
     totals: { liquid: number; protected: number; available: number };
     accounts: AccountOption[];
+    archived_funds: SavingsFundSummary[];
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -107,12 +108,12 @@ function CreateFundForm({ accounts }: { accounts: AccountOption[] }) {
 
                     {data.initial_amount && (
                         <div className="grid gap-2">
-                            <Label>Dari rekening</Label>
+                            <Label htmlFor="fund-account">Dari rekening</Label>
                             <Select
                                 value={data.initial_account_id}
                                 onValueChange={(v) => setData('initial_account_id', v)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="fund-account">
                                     <SelectValue placeholder="Pilih rekening" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -138,7 +139,7 @@ function CreateFundForm({ accounts }: { accounts: AccountOption[] }) {
     );
 }
 
-export default function SavingsIndex({ period, funds, totals, accounts }: Props) {
+export default function SavingsIndex({ period, funds, totals, accounts, archived_funds }: Props) {
     return (
         <>
             <Head title="Tabungan" />
@@ -193,6 +194,17 @@ export default function SavingsIndex({ period, funds, totals, accounts }: Props)
                         </Link>
                     ))}
                 </section>
+
+                {archived_funds.length > 0 && (
+                    <section className="flex flex-col gap-2">
+                        <h2 className="text-lg font-semibold">Arsip</h2>
+                        {archived_funds.map((fund) => (
+                            <Link key={fund.id} href={`/savings/${fund.id}`} className="block rounded-lg border p-3 text-sm">
+                                {fund.name}
+                            </Link>
+                        ))}
+                    </section>
+                )}
 
                 <CreateFundForm accounts={accounts} />
             </div>

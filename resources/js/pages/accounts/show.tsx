@@ -6,10 +6,12 @@ import { TransactionRow } from '@/components/transaction-row';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatRupiah } from '@/lib/format';
 import { ACCOUNT_TYPE_LABELS, type AccountDetail, type Paginated, type TransactionItem } from '@/types/finance';
+import { ManageAccountCard } from '@/components/manage-account-card';
 
 interface Props {
     account: AccountDetail;
     transactions: Paginated<TransactionItem>;
+    has_transactions: boolean;
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -25,7 +27,7 @@ function Stat({ label, value }: { label: string; value: number }) {
     );
 }
 
-export default function AccountShow({ account, transactions }: Props) {
+export default function AccountShow({ account, transactions, has_transactions }: Props) {
     return (
         <>
             <Head title={account.name} />
@@ -62,6 +64,8 @@ export default function AccountShow({ account, transactions }: Props) {
                 </div>
 
                 {account.status === 'active' && <AccountAdjustmentForm account={account} />}
+
+                <ManageAccountCard account={account} hasTransactions={has_transactions} />
 
                 <section className="flex flex-col gap-2">
                     <h2 className="text-lg font-semibold">Riwayat</h2>

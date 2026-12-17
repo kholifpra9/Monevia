@@ -1,5 +1,4 @@
-
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Wallet, Plus, Landmark } from 'lucide-react';
 import { type FormEvent } from 'react';
 
@@ -21,10 +20,21 @@ import { ACCOUNT_TYPE_LABELS, type AccountSummary, type AccountType } from '@/ty
 
 interface Props {
     accounts: AccountSummary[];
+    archived: AccountSummary[];
     total_balance: number;
 }
 
-export default function AccountsIndex({ accounts, total_balance }: Props) {
+export default function AccountsIndex({ accounts, archived, total_balance }: Props) {
+    function move(index: number, delta: -1 | 1) {
+        const ids = accounts.map((a) => a.id);
+        const target = index + delta;
+
+        if (target < 0 || target >= ids.length) return;
+
+        [ids[index], ids[target]] = [ids[target], ids[index]];
+        router.put('/accounts/order', { ids }, { preserveScroll: true });
+    }
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         account_type: '' as AccountType | '',
@@ -114,59 +124,65 @@ export default function AccountsIndex({ accounts, total_balance }: Props) {
 
                         {accounts.length > 0 ? (
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                                {accounts.map((account) => (
-                                    <Link key={account.id} href={`/accounts/${account.id}`}>
-                                        <Card className="transition-colors hover:bg-muted/40">
-                                            <CardContent className="p-4 sm:p-5">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div className="flex min-w-0 items-center gap-3">
-                                                        <div
-                                                            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-                                                                account.is_primary
-                                                                    ? 'bg-primary/10 text-primary'
-                                                                    : 'bg-muted text-muted-foreground'
-                                                            }`}
-                                                        >
-                                                            <Landmark className="size-5" />
-                                                        </div>
-
-                                                        <div className="min-w-0">
-                                                            <div className="flex flex-wrap items-center gap-2">
-                                                                <p className="truncate font-semibold">
-                                                                    {account.name}
-                                                                </p>
-
-                                                                {account.is_primary && (
-                                                                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                                                                        Utama
-                                                                    </span>
-                                                                )}
+                                {accounts.map((account, index) => (
+                                    <div key={account.id} className="flex items-center gap-2">
+                                        <Link href={`/accounts/${account.id}`} className="min-w-0 flex-1">
+                                            <Card className="transition-colors hover:bg-muted/40">
+                                                <CardContent className="p-4 sm:p-5">
+                                                    <div className="flex items-start justify-between gap-3">
+                                                        <div className="flex min-w-0 items-center gap-3">
+                                                            <div
+                                                                className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+                                                                    account.is_primary
+                                                                        ? 'bg-primary/10 text-primary'
+                                                                        : 'bg-muted text-muted-foreground'
+                                                                }`}
+                                                            >
+                                                                <Landmark className="size-5" />
                                                             </div>
 
-                                                            <p className="mt-1 text-xs text-muted-foreground">
-                                                                {ACCOUNT_TYPE_LABELS[account.account_type]}
-                                                            </p>
+                                                            <div className="min-w-0">
+                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                    <p className="truncate font-semibold">
+                                                                        {account.name}
+                                                                    </p>
 
-                                                            {account.provider_name && (
-                                                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                                                    {account.provider_name}
+                                                                    {account.is_primary && (
+                                                                        <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                                                                            Utama
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+
+                                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                                    {ACCOUNT_TYPE_LABELS[account.account_type]}
                                                                 </p>
-                                                            )}
+
+                                                                {account.provider_name && (
+                                                                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                                        {account.provider_name}
+                                                                    </p>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
 
-                                                <div className="mt-5 border-t pt-3">
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Saldo tersedia
-                                                    </p>
-                                                    <p className="mt-1 text-lg font-bold tabular-nums">
-                                                        {formatRupiah(account.balance)}
-                                                    </p>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                    </Link>
+                                                    <div className="mt-5 border-t pt-3">
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Saldo tersedia
+                                                        </p>
+                                                        <p className="mt-1 text-lg font-bold tabular-nums">
+                                                            {formatRupiah(account.balance)}
+                                                        </p>
+                                                    </div>
+                                                </CardContent>
+                                            </Card>
+                                        </Link>
+                                        <div className="flex flex-col">
+                                            <Button size="icon" variant="ghost" aria-label={`Naikkan ${account.name}`} disabled={index === 0} onClick={() => move(index, -1)}>↑</Button>
+                                            <Button size="icon" variant="ghost" aria-label={`Turunkan ${account.name}`} disabled={index === accounts.length - 1} onClick={() => move(index, 1)}>↓</Button>
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
                         ) : (
@@ -189,6 +205,17 @@ export default function AccountsIndex({ accounts, total_balance }: Props) {
                             </Card>
                         )}
                     </section>
+
+                    {archived.length > 0 && (
+                        <div className="space-y-2">
+                            <h2 className="text-lg font-semibold">Arsip</h2>
+                            {archived.map((a) => (
+                                <Link key={a.id} href={`/accounts/${a.id}`} className="block rounded-lg border p-3 text-sm">
+                                    {a.name}
+                                </Link>
+                            ))}
+                        </div>
+                    )}
 
                     {/* Create Account Form */}
                     <section className="min-w-0">
